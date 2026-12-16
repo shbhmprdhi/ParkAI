@@ -12,7 +12,7 @@ concurrency:
 jobs:
   signed-build:
     if: >-
-      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '05df10c168d8b93ff3e6013165bf0177b156056f9a0ae17523e2f2e48818aa2e' && github.event.head_commit.message == 'ci: build signed offline parking beta'))
+      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '349e498c95a51be2a3a7bf480c1cded503fc918baf85131b05e423e4c76291f6' && github.event.head_commit.message == 'ci: build signed QR ticket beta'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release

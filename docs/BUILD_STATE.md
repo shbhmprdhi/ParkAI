@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M1.6 versioned QR parking tickets.
+Updated: 2026-12-16 — M1.6 QR tickets / M2.0 cloud schema groundwork.
 
 | Milestone | Status |
 |---|---|
@@ -198,3 +198,8 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - M1.6 Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49845712981 passed ticket fixtures but failed npm ci EINTEGRITY for QR library: external lock checksum differed from fetched tarball. Added official registry metadata check in CI to diagnose; do not bypass integrity or trust unexpected hash alone. Android QR CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49845712954 still pending at checkpoint. No new signed release claimed. Current signed alpha.8 remains available. 
 
 - Official npm registry metadata query in run 49846153589 returned qrcode-generator 2.0.4 dist.integrity sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==, exactly matching the fetched archive checksum. Corrected the pinned lock using this independently retrieved metadata (npm ci integrity checks remain enabled); removed temporary query step. Tightened SQL session constraints to disallow NULL settlement/exit times in settled/closed states. New CI pending.
+
+### M1.6 / M2.0 checkpoint
+
+- Native QR CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49845712954 completed success, lint, tests (including shared parser and ZXing decode roundtrip), assembly and debug artifact. One-time signed beta build from current main authorized by ongoing beta development; keep main stable during signing. Auto-release remains opt-in; physical camera scanning not implemented and in-app upgrade still unverified by owner.
+- Initial database CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49846153594 passed disposable PostgreSQL authorization and transaction tests. Tightened-constraints run https://github.com/shbhmprdhi/ParkAI/actions/runs/49846313048 and corrected QR Web build https://github.com/shbhmprdhi/ParkAI/actions/runs/49846313668 pending at checkpoint. Prior QR deploy failed npm integrity; existing deployed Web remains available. Vercel redeploy pending. No live Supabase or OAuth configured. Next: verify signed release and Web/DB CI; implement camera QR lookup, local persistence acceptance, owner bootstrap/auth and device pairing on an owner-approved free Supabase project. No additional service costs.

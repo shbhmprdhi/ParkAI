@@ -1,5 +1,10 @@
 # Changelog
 
+## M1.6 — signed QR ticket beta
+
+- Real offline parking QR codes and opaque ticket lookup on Android, with cross-platform workspace validation.
+- Native QR round-trip and parser tests passed; signed build queued. Camera scanning and actual-device upgrade acceptance remain pending.
+
 ## M2.0 — cloud database groundwork (not deployed)
 
 - Added owner-only PostgreSQL migration, RLS, transactional entry/settlement/exit RPCs and disposable DB authorization tests. Live Supabase setup and auth integration pending.
