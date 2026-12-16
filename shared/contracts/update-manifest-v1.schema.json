@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ParkAI Android update metadata v1 (must be signature-verified separately)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "channel",
+    "packageName",
+    "versionCode",
+    "versionName",
+    "minSdk",
+    "abi",
+    "sizeBytes",
+    "sha256",
+    "url"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "channel": {
+      "enum": [
+        "stable",
+        "beta",
+        "nightly"
+      ]
+    },
+    "packageName": {
+      "const": "com.parkai.app"
+    },
+    "versionCode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2100000000
+    },
+    "versionName": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "minSdk": {
+      "type": "integer",
+      "minimum": 29
+    },
+    "abi": {
+      "enum": [
+        "arm64-v8a",
+        "x86_64",
+        "universal"
+      ]
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483648
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://github\\.com/shbhmprdhi/ParkAI/releases/download/android-v[^/]+/[^/]+\\.apk$"
+    }
+  }
+}

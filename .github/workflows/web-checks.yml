@@ -1,0 +1,31 @@
+name: Web checks
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'shared/**', '.github/workflows/web-checks.yml']
+  pull_request:
+    paths: ['web/**', 'shared/**', '.github/workflows/web-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.16.0'
+      - run: node --test shared/contracts/update-metadata.test.mjs
+      - working-directory: web
+        run: |
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
+          npm ci
+          npm run typecheck
+          npm run build

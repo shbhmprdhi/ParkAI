@@ -1,5 +1,11 @@
 # Changelog
 
+## M0.1 — coordinated foundations (2026-12-16)
+
+- Added native Android All-in-one Compose shell and responsive Next.js owner console, with honest unconfigured states and functional navigation.
+- Added shared design palette, versioned updater metadata contract and 14 preflight cases (passed in JavaScript execution environment; not a signature or APK verification).
+- Added independent secret-free Android/Web CI workflows. Full builds, dependency locks, wrapper, signing and cloud setup remain unverified/pending; see BUILD_STATE.md.
+
 ## Canonical repository initialization — 2026-12-16
 
 - Initialized the existing public shbhmprdhi/ParkAI repository with canonical v2.1 planning documents; no duplicate handoff import is needed.

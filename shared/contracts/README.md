@@ -1,0 +1,3 @@
+# Versioned contracts
+The Android update metadata v1 schema and JS preflight are deliberately non-authorizing. A valid result is only metadata-only, never permission to download or install. Before implementing a downloader, pin an owner-approved manifest public key, verify a detached signature over the exact manifest bytes, then check channel, package, monotonic versionCode, ABI, SDK, bounded size, SHA-256, trusted APK signing identity and Android installer confirmation. No generic latest-release lookup. Filename convention: ParkAI-{versionName}-{abi}.apk in android-v{versionName}. No signing keys, release assets or network downloader in M0.1.
+Run node --test shared/contracts/update-metadata.test.mjs. Native implementation and cross-platform parity are pending.

@@ -2,12 +2,12 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — revision 2.1 canonical repository initialization.
+Updated: 2026-12-16 — M0.1 foundation implementation.
 
 | Milestone | Status |
 |---|---|
 | Product and architecture planning | Canonical handoff committed |
-| M0 Android AND Web foundation, CI and updater contract | Not started |
+| M0 Android AND Web foundation, CI and updater contract | In progress (M0.1 source; builds not verified) |
 | M1 one-phone offline parking and web demo operations | Not started |
 | M2 connected owner console, desktop POS, auth/access | Not started |
 | M3 async sync and remote configuration | Not started |
@@ -25,7 +25,7 @@ The existing owner-provided repository was inspected on 2026-12-16: public, defa
 
 No application source code, test runs, APK, signed release, Supabase project or Vercel deployment was created by this documentation handoff. No credentials are included. One public monorepo, Vercel Hobby, Supabase Free and GitHub Archive are finalized. JSONL backups, mutable release assets, owner deletion/restore/reset and archive encryption remain unimplemented. Do not claim provider settings or runtime behavior are verified.
 
-Next: read AGENTS.md, docs/START_BUILD.md and master plan; inspect actual repository state; verify stable toolchain compatibility; begin M0 on both Android and Web. Owner must authorize external resource creation/publishing where required. Local work can begin without secrets. Update this file after each implementation increment; never reset existing progress or import duplicate planning files.
+Next: complete M0 build verification and reproducible dependency locking before M1. Owner must authorize external resource creation/publishing where required.
 
 ## Increment log template
 
@@ -37,3 +37,12 @@ Next: read AGENTS.md, docs/START_BUILD.md and master plan; inspect actual reposi
 - Not tested / blockers:
 - Manual setup needed:
 - Next concrete task:
+
+## M0.1 — initial coordinated source increment (2026-12-16)
+
+- Native Kotlin/Compose Material 3 All-in-one shell with Home, Operations, Review and Settings navigation; no operational records, camera or updater downloads yet. Next.js responsive owner console with distinct desktop operations, evidence, devices, access, Data Vault and settings navigation; no fake KPIs or live access. Shared palette and update metadata schema/preflight with 14 negative/positive fixtures. Separate secret-free read-only CI workflows, pinned action commits.
+- Versions selected from Android official AGP 9.6 compatibility notes (Gradle 9.9.3, JDK 17, Kotlin 2.5.0, SDK 37), Compose BOM 2026.12.00 and activity-compose 1.13.0; npm Next 16.5.2 and React 19.3.1. Dependency resolution and compatibility remain unverified. TypeScript/type declarations pinned provisionally. Plain CSS for the first shell; Tailwind/shadcn integration deferred until package resolution.
+- Verification: 14/14 metadata preflight cases passed in JavaScript execution environment using the same function and fixtures serialized into source. Local git ls-remote failed with Could not resolve host: github.com; node v22.16.0, npm 10.9.2, JDK 21 available; Android SDK and Gradle unavailable. No npm install, Next production build, Android build, device test or CI result verified at commit creation.
+- No wrapper JAR or npm lockfile generated because dependency network is unavailable. CI uses pinned Gradle and temporary npm lock generation until the actual lockfile can be committed. No signed APK, deployment, account creation, secrets, or service charges. No user data or private references committed. M0 acceptance remains open.
+- Next concrete task: inspect CI results, fix compile issues, generate and commit official Gradle wrapper + checksum and npm lockfile, verify both builds, add Android updater preflight parity tests, shared token drift check, and owner-approved signed release/updater trust configuration. Then M1 Room-backed one-phone operations and isolated Web demo POS.
+- Reference: this M0.1 source commit in Git history; no release artifact exists at commit creation.
