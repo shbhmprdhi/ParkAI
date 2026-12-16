@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: '22.16.0'
       - run: node --test shared/contracts/update-metadata.test.mjs
-      - run: node --experimental-strip-types --test shared/parking/rules.test.mjs
+      - run: node --experimental-strip-types --test shared/parking/rules.test.mjs web/lib/demo-sessions.test.mjs
       - working-directory: web
         run: |
           npm ci

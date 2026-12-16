@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test ../shared/contracts/update-metadata.test.mjs"
+    "test": "node --experimental-strip-types --test ../shared/contracts/update-metadata.test.mjs ../shared/parking/rules.test.mjs lib/demo-sessions.test.mjs"
   },
   "dependencies": {
     "next": "16.5.2",
