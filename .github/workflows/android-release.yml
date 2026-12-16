@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   signed-build:
-    if: github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true')
+    if: github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '2b0e3be29a21e2795d52063cf5a481690c9cb8048564a763b00f26542b92db3c' && github.event.head_commit.message == 'ci: validate owner signing setup and bootstrap beta'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release
@@ -27,6 +27,44 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Verify owner signing setup (no secret values logged)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          UPDATE_MANIFEST_SIGNING_KEY: ${{ secrets.UPDATE_MANIFEST_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD UPDATE_MANIFEST_SIGNING_KEY PARKAI_UPDATE_PUBLIC_KEY; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing or inaccessible: $name"
+              missing=1
+            else
+              echo "$name is configured"
+            fi
+          done
+          test "$missing" = 0
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$tmp/keystore.p12"
+          printf '%s' "$UPDATE_MANIFEST_SIGNING_KEY" | base64 -d > "$tmp/manifest.pem"
+          printf '%s' "$PARKAI_UPDATE_PUBLIC_KEY" | base64 -d > "$tmp/pinned.der"
+          test "$ANDROID_KEY_PASSWORD" = "$ANDROID_KEYSTORE_PASSWORD"
+          keytool -list -keystore "$tmp/keystore.p12" -storetype PKCS12 -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null
+          echo "APK keystore password and alias verified"
+          openssl ec -in "$tmp/manifest.pem" -check -noout > /dev/null 2>&1
+          openssl pkey -in "$tmp/manifest.pem" -pubout -outform DER > "$tmp/actual.der"
+          cmp -s "$tmp/pinned.der" "$tmp/actual.der"
+          openssl pkey -pubin -inform DER -in "$tmp/pinned.der" -text -noout > "$tmp/public-info"
+          grep -q 'ASN1 OID: prime256v1' "$tmp/public-info"
+          printf '%s' 'ParkAI signing configuration self-test' > "$tmp/challenge"
+          openssl pkey -pubin -inform DER -in "$tmp/pinned.der" -out "$tmp/public.pem"
+          openssl dgst -sha256 -sign "$tmp/manifest.pem" -out "$tmp/signature" "$tmp/challenge"
+          openssl dgst -sha256 -verify "$tmp/public.pem" -signature "$tmp/signature" "$tmp/challenge"
+          echo "All required signing settings verified; proceeding to signed beta build"
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c
         with:
           cache-disabled: true

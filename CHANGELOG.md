@@ -1,5 +1,9 @@
 # Changelog
 
+## M0.11 — signing configuration preflight
+
+- Added non-disclosing verification of required signing configuration and manifest signature challenge before release build. Initiated one-time owner-authorized beta bootstrap; publishing depends on passing checks.
+
 ## M0.10 — first Web deployment and updater build verification
 
 - Vercel Hobby project parkai created with owner confirmation; initial production foundation deployment READY at https://parkai-tau.vercel.app.

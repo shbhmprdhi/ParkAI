@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.10 first Vercel deployment and updater CI verification.
+Updated: 2026-12-16 — M0.11 signing configuration preflight.
 
 | Milestone | Status |
 |---|---|
@@ -114,3 +114,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Android updater source CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49790717326 attempt 2 passed SDK/wrapper, :app:lintDebug :app:testDebugUnitTest :app:assembleDebug, APK signature verification and artifact upload. New preview https://github.com/shbhmprdhi/ParkAI/actions/runs/49790717326/artifacts/16993884553 (9,770,029-byte ZIP; expires 2026-12-23). Debug package remains separate; trusted updater is disabled without a pinned key. Signed release and real-device updater still untested.
 - Owner confirmed Vercel Hobby and requested deployment. Created Git-linked parkai project in shxbhm, project ID prj_W9z2INFuvxC6WNOeoft9Eb8EM5te; root web/, Node 22.x, npm ci, npm run build, shared source outside root enabled, telemetry disabled, affected-project deployment option enabled. No custom domain, paid add-ons, secrets or Supabase resources configured. Production deployment dpl_A82XCtdVCXghxfUD9q6mWkNgg1Z1 from d0fb46e1635100f913ab1dedf8f3292825cda1532e1b638de876608cbb0796da reports READY; Vercel logs show Next 16.5.2, TypeScript passed, 3/3 static pages generated, 0 npm audit vulnerabilities at run time, build completed in 20s. Assigned production domain https://parkai-tau.vercel.app and alias https://parkai-shxbhm.vercel.app. Project dashboard https://vercel.com/shxbhm/parkai. Browser smoke/runtime log verification pending; current web is unconfigured foundation only. Owner plan confirmation relied on owner because connector does not expose billing.
 - Owner has PC access and requested key setup. Do not generate/disclose permanent private keys in chat; use local trusted JDK/OpenSSL commands and owner GitHub environment secrets, as documented in SECURITY_AND_CI.md. Next: owner configures keys and dispatches signed beta; verify first release and subsequent signed in-place update, then M1. Supabase not configured; no live parking data.
+
+## M0.11 — owner signing verification and first beta bootstrap
+
+- Owner requested verification of entered secrets/variables and continuation if valid. GitHub connector does not expose environment/secret/variable metadata or workflow dispatch; direct read-only API attempts rejected by connector. Added early protected-environment preflight to signed release workflow: checks presence of five secret names and public variable without printing values, opens PKCS12 with password and alias, verifies manifest key curve and pinned public key match, signs/verifies a challenge. No key values retrieved by agent. Actual APK signing verifies private key usability after build.
+- One-time main-push bootstrap is constrained to previous main SHA 2b0e3be29a21e2795d52063cf5a481690c9cb8048564a763b00f26542b92db3c and exact commit message; owner-authorized first beta only. Existing manual dispatch and opt-in automatic publishing rules remain. No need to set auto-release before first device test. Preflight/build/publish status pending at commit creation. If environment approval required, owner must approve on Actions; no bypass.
+- Next: inspect preflight and release job, verify published APK and channel metadata; then install first signed beta and test subsequent upgrade. No real parking data yet.
