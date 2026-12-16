@@ -51,8 +51,8 @@ create table public.parkai_sessions (
   foreign key(workspace_id,location_id,tariff_id) references public.parkai_tariffs(workspace_id,location_id,id),
   unique(workspace_id,id),
   check((status='active' and fee_paise is null and settled_at is null and closed_at is null)
-    or (status='exit_pending' and fee_paise is not null and settled_at>=opened_at and closed_at is null)
-    or (status='closed' and fee_paise is not null and settled_at>=opened_at and closed_at>=settled_at))
+    or (status='exit_pending' and fee_paise is not null and settled_at is not null and settled_at>=opened_at and closed_at is null)
+    or (status='closed' and fee_paise is not null and settled_at is not null and closed_at is not null and settled_at>=opened_at and closed_at>=settled_at))
 );
 create unique index parkai_one_open_plate on public.parkai_sessions(workspace_id,location_id,is_test,verified_plate) where status <> 'closed' and verified_plate is not null;
 create index parkai_sessions_history on public.parkai_sessions(workspace_id,is_test,opened_at desc,id);
