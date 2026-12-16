@@ -1,0 +1,67 @@
+# ParkAI — public repository, credentials and CI/CD
+
+**Revision 2.1 · 2026-12-16 · Planned**
+
+One public GitHub monorepo for Android, web, schema, contracts, licensed models, docs and releases. Vercel Hobby (`web/`) hosts the first-class central owner console with desktop operations, access/device administration and data/file/backup controls. Android is a standalone All-in-one field application; extra devices are optional. Supabase Free handles GitHub owner auth, workspace-isolated PostgreSQL, private image storage and optional realtime. GitHub archives are independent copies, not the source of truth for operational data. See DATA_VAULT.md. No paid services or automatic upgrades. Hardware/internet are available.
+
+## Visibility and credentials
+
+Public source does not grant operational access. All dashboard/device controls require backend authorization. Keep live database and buckets private; only intended publishable configuration can appear in client code. Supabase RLS default deny, stable GitHub provider ID allowlist, device scope/expiry/revocation, secure OAuth redirect/PKCE, rate-limit pairing, CSRF protection for cookie mutations. Never use username/email alone as authority. Test arbitrary authenticated outsider, cross-workspace read/write, device role abuse, revoked device, storage access and deletion permissions. Do not expose unprotected device commands. Web owner access is broader than paired-device access but must remain explicitly scoped to ParkAI operations. Enforce authorization for file listing, viewing, download, deletion, restore, archive jobs and device revocation/configuration at the backend, not only the UI. Remote commands must be acknowledged, idempotent and expiring where applicable; never replay an expired gate command. Audit owner actions without logging secrets or erased data. Keep any release-writing credential server-only and prevent Data Vault from mutating source or Android/model/web releases.
+
+| Item | Location / use |
+|---|---|
+| Supabase URL and publishable key | Client config or public env, RLS required |
+| Supabase secret/service role or narrowly scoped export credential | Server-only Vercel env or isolated trusted backup job, only where necessary |
+| DB password/connection string (if required) | Protected migration/backup environment, not client |
+| GitHub OAuth Client ID/Secret | Supabase Auth provider settings; secret never public |
+| Owner stable provider ID | Server/bootstrap configuration, not an authentication secret; no hardcoded real identity in generic public app |
+| GitHub write token | Prefer job-scoped `GITHUB_TOKEN` for own repo releases; Vercel dispatch credential restricted to repository and operation, not exposed to app/browser |
+| Android release signing key/password | Owner-managed offline backup + protected Actions environment |
+| Update/model manifest signing key | Separate protected signing secret; public verification key pinned in APK |
+| Backup encryption recipient public key | Non-secret config; private recovery key offline or isolated trusted restore job only |
+| Device credentials | Keystore-backed local storage; scoped hashed server credentials, never included in exports |
+| Future UPI secrets | Deferred; server-only when implemented |
+
+Example variable names only: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `GITHUB_ARCHIVE_DISPATCH_TOKEN`, `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `UPDATE_MANIFEST_SIGNING_KEY`, `BACKUP_ENCRYPTION_RECIPIENT`. Actual names may be adjusted and documented. Do not request passwords in chat, commit values, log them, expose in Vercel `NEXT_PUBLIC_*`, public CI output, artifacts, screenshot, public repo issue, or diagnostics. Base64 is not encryption. `.gitignore` and secret scanning are guardrails, not sufficient protection. Rotate/revoke immediately if leaked; deleting Git history alone does not recover security. Use 2FA, protected default branch/tags and owner approvals. Open-source license selection (MIT suggested for original code) must verify third-party code, fonts, libraries and model weight redistribution terms before publishing. No paid model licensing.
+
+## Workflows and releases
+
+Use current stable verified versions, Gradle wrapper and version catalog, pinned JDK/Android SDK, pnpm/npm lockfile as appropriate. Public standard GitHub-hosted runners are preferred; do not let untrusted PRs run on personal self-hosted runners. Use least permissions (default contents read), pin third-party actions to full commit SHAs, separate trusted release/backup environments and restrict to owner-approved protected branch/ref. Fork PRs run secret-free validation only; never check out or execute untrusted PR code in privileged `pull_request_target`, `workflow_run`, cache or deploy jobs. Treat release inputs as untrusted until validated; no arbitrary shell execution. Production credentials unavailable to public PR previews; isolate test data and environment. Do not publish diagnostic logs with actual data.
+
+| Workflow (proposed name) | Trigger / scope |
+|---|---|
+| android-build.yml | Push/PR Android code and shared Android-relevant contracts/config; lint/test/assemble; no signing secrets on untrusted PRs |
+| android-release.yml | Explicit owner dispatch or protected `android-v*` tags; trusted code, signed APK + signed manifest + checksum |
+| web-checks.yml | Push/PR `web/`, relevant shared contracts and config; lint/typecheck/test/build |
+| database-tests.yml | Supabase migrations/policies/DB contracts; local or approved free test environment, RLS tests |
+| model-release.yml | Owner-approved `models-v*` or manual; provenance/license/inference compatibility/hash/signature checks |
+| database-backup.yml | Owner dispatch or opt-in schedule; encrypted JSONL + evidence release asset only; no source writes |
+| archive-cleanup.yml | Owner-approved scoped job; only `archive-*` IDs, confirm/dry-run and log sanitized result |
+| security.yml | Secret/dependency and public CI policy checks, appropriate free tooling |
+
+Path filters must include relevant shared code and workflow files; required checks should still report correctly when no relevant path changes. Tags and path filters behave differently; verify event definitions rather than assuming filters apply to all triggers. Vercel uses Git integration with root `web/` and skips unaffected projects where supported; ignore-build cancellations may still count against some limits. Archive upload/delete does not create new source commits; avoid broad `release: published` triggers. Docs/reference-only changes should not compile Android or deploy web. A tag for an archive must not publish APK. No duplicate CI work without benefit. Use standard hosted runners, caches, concurrency control and short ordinary artifact retention; backup data must not go in CI artifacts. Verify quotas/terms at setup and never enable billing.
+
+| Stream | Tag / channel convention | Payload |
+|---|---|---|
+| Android | `android-v0.1.0`, `android-v0.2.0-beta.1`, nightly if needed | signed APK, signed update manifest, checksum, changelog |
+| Web | `web-v0.1.0` (optional) | notes and Vercel deployment reference, no APK |
+| Models | `models-v1.0` | licensed redistributable ONNX, compatibility and signed manifest, hashes |
+| Archive | `archive-2026-12` etc. | encrypted actual backups and optionally explicitly synthetic plaintext assets |
+
+APK updater uses direct public GitHub asset URLs, no PAT, no general-purpose Vercel binary relay. Use explicit Android release prefix and channel manifests, not repository's generic latest release (may be a model/archive). Monotonic versionCode across update-compatible streams, check target package/cert/ABI/min SDK, signed manifest pinned trust key, hash and size checks, HTTPS, download progress/retry/resume where supported, data warning, installer permission/approval, tested Room migrations and post-update changelog. Release signing and update keys must never be included in archive. Standard Android OS confirmation may be required. Models have distinct version/manifest/trust checks. Keep immutable release setting disabled to preserve archive asset deletion; protect app binaries through signing rather than relying on mutable GitHub state.
+
+## Official implementation references (checked during planning, recheck at build)
+
+- GitHub release assets and limits: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
+- Mutable/immutable release behavior: https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository
+- Release API: https://docs.github.com/en/rest/releases/assets
+- GitHub Actions secure use: https://docs.github.com/en/actions/reference/security/secure-use
+- Untrusted PR guidance: https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
+- Vercel monorepos: https://vercel.com/docs/monorepos
+- Vercel plan: https://vercel.com/docs/plans/hobby
+- Supabase pricing: https://supabase.com/pricing
+- Supabase backups: https://supabase.com/docs/guides/platform/backups
+- Supabase Storage delete: https://supabase.com/docs/guides/storage/management/delete-objects
+- Supabase RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
+
+No cloud resource has been created or credentials generated. This is a design and implementation contract, not evidence that the setup is working.
