@@ -1,0 +1,26 @@
+# Changelog
+
+## Canonical repository initialization — 2026-12-16
+
+- Initialized the existing public shbhmprdhi/ParkAI repository with canonical v2.1 planning documents; no duplicate handoff import is needed.
+- Updated repository-only starting instructions; third-party references remain in the private handoff, with public text visual brief.
+- Documentation only. No Android/Web code, build, releases, provider setup or deployment verified.
+
+## Planning handoff v2.1 — 2026-12-16
+
+- Made single-phone standalone All-in-one operation the default and mandatory core acceptance gate; additional devices/cameras/POS/IoT hardware optional.
+- Promoted ParkAI Web to primary owner command, access, device administration, desktop POS and evidence/file/archive control console, with equal product priority.
+- Reworked M0–M5 for coordinated Android/Web delivery, removed optional browser POS and mandatory multi-device acceptance.
+- Aligned master plan, agent rules, build state, visual brief, Data Vault, security and single build prompt. No implementation or remote changes made at planning stage.
+
+## Repository link update — 2026-12-16
+
+- Recorded the owner-provided canonical repository: https://github.com/shbhmprdhi/ParkAI. No implementation or remote changes made at planning stage.
+
+## Planning handoff v2.0 — 2026-12-16
+
+- Finalized one public monorepo, Vercel Hobby + Supabase Free + GitHub Archive.
+- Added Data Vault contract, JSONL backups, optional evidence, mutable release assets, encrypted real archives by default, deletion/restore and no-resurrection semantics.
+- Added public-repo secrets/CI policy, direct public signed APK updates, separate release streams, private reference separation and fresh build prompt.
+- Retained prior Android/web/AI, local-first, GPIO/IoT, zero-cost and deferred UPI decisions.
+- Documentation only; no build, deployment or code milestone completed.
