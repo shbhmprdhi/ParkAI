@@ -1,9 +1,13 @@
 # Changelog
 
-## M1.2 — Web demo session management (branch)
+## M0.15 — first public signed Android beta
+
+- Signed alpha.6 APK and authenticated update envelope successfully published to GitHub Releases. Direct APK download available; real-device installation and in-place update testing pending.
+
+## M1.2 — Web demo session management
 
 - Added tab-persistent synthetic POS ledger, validated lifecycle, frozen tariff settings, grace/cap, occupancy and settlement counters, printable demo tickets, searchable paginated history and explicit reset. No real data or payment/gate actions.
-- Added 13 lifecycle and storage tests; CI pending. Kept main unchanged during Android publishing.
+- Added 13 lifecycle and storage tests passed in Web CI; preview deployment READY, PR merged after Android release. Production redeployment pending.
 
 ## M0.14 — signed beta publishing recovery
 

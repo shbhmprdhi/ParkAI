@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.13 / M1.1 shared fees and demo POS.
+Updated: 2026-12-16 — M0.15 signed beta published / M1.2 Web session management.
 
 | Milestone | Status |
 |---|---|
@@ -148,8 +148,14 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Added prepublication current-main SHA guard and triggered one-time owner-authorized bootstrap on current main. No broad PAT, new signing keys, or permission escalation. Do not advance main while this initial release is building. Verify versioned APK and android-channel-beta/update.json publicly available before claiming automatic update delivery. If failure persists on unchanged main, inspect repo Settings → Actions → General / tag rules; owner may need to authorize a narrower recovery. Auto-release still opt-in pending first real-device update test.
 - M1 native fee CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49799062083 passed. No real device or Room acceptance claimed. No paid service changes.
 
-## M1.2 — Web demo session management (feature branch)
+## M1.2 — Web demo session management
 
 - Owner requested continued Web work while the signed release builds. Work isolated on web/m1-session-management in existing repository so main SHA remains fixed during release f0068bc909ad430a8da23fbb8c821b4583e436dd2a317f8370d5755b3a3c6d48; do not merge before signed publishing completes. No Android source changes or release secrets.
 - Replaced component-local POS transitions with tested pure TypeScript ledger functions; demo-only synthetic IDs, bounded 500 records, immutable tariff snapshots (free/started-hour, grace/cap), duplicate and stale quote/settlement/exit guards, separate cash/free settlement and confirmed passage. Tab-scoped sessionStorage survives navigation/refresh; invalid storage blocks actions until explicitly reset, storage errors fail before success. No real vehicle input, no server or cloud storage, no gate/payment. Browser tab close can clear data. Demo capacity 12; filtered/paginated history, occupancy and settlement metrics, print-ready watermarked ticket (QR not implemented), explicit demo reset, mobile responsive controls. No dependencies added. 13 new ledger tests plus existing fee/update tests; branch CI and preview pending.
 - Next: verify branch CI and browser interactions, merge after release completion, deploy production; continue Android Room core, QR and connected owner authentication in later increments. No Supabase setup needed yet, no new fees.
+
+### M0.15 / M1.2 verification checkpoint
+
+- Signed release run https://github.com/shbhmprdhi/ParkAI/actions/runs/49815174322 completed successfully, both signed-build and publish jobs green. GitHub Releases API confirms https://github.com/shbhmprdhi/ParkAI/releases/tag/android-v0.1.0-alpha.6 with 21,981,570-byte APK https://github.com/shbhmprdhi/ParkAI/releases/download/android-v0.1.0-alpha.6/ParkAI-0.1.0-alpha.6-universal.apk, SHA256SUMS.txt and update.json. Public beta pointer asset https://github.com/shbhmprdhi/ParkAI/releases/download/android-channel-beta/update.json exists. Source f0068bc909ad430a8da23fbb8c821b4583e436dd2a317f8370d5755b3a3c6d48, same owner keys. Actual installation, update check and in-place upgrade on physical device remain unverified. Owner should install alpha.6 directly once. Auto-release remains opt-in pending physical update test; no new secret needed.
+- PR https://github.com/shbhmprdhi/ParkAI/pull/1 completed Web CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49815930121 successfully (14 updater tests, 17 fee fixtures, 13 ledger tests, locked npm ci, TypeScript, Next build). Prior branch check https://github.com/shbhmprdhi/ParkAI/actions/runs/49815827371 also passed. Vercel preview dpl_FXTgeXhy4A4XHr3n6sbAKHenoo34 READY; preview https://parkai-hxct72swb-shxbhm.vercel.app. After release success, PR squash merged into main 1bbd3e35430a216e859317c1715b56b2c3d8ec3b7822c1b3658c530a30d8e33c. Production redeploy pending at checkpoint. Browser interaction and print testing remain pending; no real parking records.
+- Next: verify production deployment and user installs alpha.6; implement Android Room sessions, QR, and subsequent signed beta upgrade test, then connected Web M2. No cloud provisioning or fees incurred.
