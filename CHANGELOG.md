@@ -1,5 +1,10 @@
 # Changelog
 
+## M1.5 verification — alpha.8 and demo Data Vault
+
+- Published signed alpha.8 APK and beta channel update manifest. Room schema v1 captured from release CI and committed. Device update and persistence testing pending.
+- Demo Data Vault passed seven tests (55 total Web tests), preview READY and PR merged. Production redeployment pending.
+
 ## M1.5 — synthetic Web Data Vault preview
 
 - Added demo-only JSONL/manifest backups, checksum validation, empty-ledger restore, targeted closed-session cleanup and seven tests. No real data or cloud credentials. Native Room debug CI passed; signed release still in progress at start.

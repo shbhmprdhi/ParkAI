@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M1.4 Web reports verified / M1.3 native offline beta build.
+Updated: 2026-12-16 — M1.5 Web demo Data Vault / alpha.8 signed Android beta.
 
 | Milestone | Status |
 |---|---|
@@ -180,3 +180,10 @@ Next: complete M0 build verification and reproducible dependency locking before 
 
 - Native Room debug CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49843329122 passed. Signed alpha.8 release https://github.com/shbhmprdhi/ParkAI/actions/runs/49843888188 still running at start of increment; main kept stable by branch web/m1-demo-vault.
 - Implemented Data Vault demo: measured serialized tab-local ledger bytes (not provider quota), synthetic JSONL + separate JSON manifest download, exact SHA-256 check, bounded file parsing, allowlisted validated session reconstruction, empty-ledger-only restore with typed confirmation, closed-session targeted cleanup with search/selection/typed consent and stale snapshot guard. No real records, evidence, cloud access, archive upload, encryption or schedules. Production archive contract unchanged; this is a deliberately limited synthetic plaintext preview. Seven new tests; CI and preview pending. Browser file handling/interaction acceptance pending. No paid services or new credentials.
+
+### M1.5 verification checkpoint
+
+- Android signed release https://github.com/shbhmprdhi/ParkAI/actions/runs/49843888188 completed successfully (release lint, native unit tests, release assembly, Room schema generation, APK signing/verification, signed envelope and publish). GitHub Releases API confirms alpha.8 direct APK (22,641,387 bytes) https://github.com/shbhmprdhi/ParkAI/releases/download/android-v0.1.0-alpha.8/ParkAI-0.1.0-alpha.8-universal.apk plus checksum and signed manifest. Beta channel pointer updated at https://github.com/shbhmprdhi/ParkAI/releases/download/android-channel-beta/update.json. Owner can test alpha.6 → alpha.8 in-app upgrade; real-device update, database persistence and UI not yet independently tested. Auto-release still opt-in pending device acceptance.
+- Preserved actual compiler-generated Room schema v1 from signed CI job 153584508685 at android/app/schemas/com.parkai.app.ParkingDatabase/1.json, identityHash dabf6ba2991e37f2662514980d86f21e. This is schema-only, no records. Future migrations must preserve it.
+- Web PR https://github.com/shbhmprdhi/ParkAI/pull/2 passed checks https://github.com/shbhmprdhi/ParkAI/actions/runs/49844677939 (55 tests total: 14 updater, 17 fees, 13 lifecycle, four reports, seven vault; typecheck/build). Vercel preview dpl_AX3DGZ7s9Yavg8t9yPKd1vijFBbS READY. Merged after signed release success into 636c3db73bf7a9473bfb35f349a834e46899003e6574d3dfd3118af3c368e006; production deployment pending at checkpoint. No live auth, cloud/actual archive or browser E2E claim.
+- Next: verify production deploy; cross-platform QR tickets, device acceptance and DB persistence/migration tests; then M2 Supabase owner auth, RLS and device pairing. No new secrets or fees.
