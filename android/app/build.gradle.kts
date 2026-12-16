@@ -37,3 +37,10 @@ dependencies {
     implementation(libs.compose.ui)
     testImplementation(libs.junit)
 }
+
+// Use the same canonical fee fixtures in Android and Web CI.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    val fixtures = rootProject.file("../shared/parking/fee-cases.tsv")
+    inputs.file(fixtures)
+    systemProperty("parkai.feeFixtures", fixtures.absolutePath)
+}

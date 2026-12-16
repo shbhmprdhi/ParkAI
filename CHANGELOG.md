@@ -1,5 +1,11 @@
 # Changelog
 
+## M0.13 / M1.1 — shared parking fee rules and isolated Web POS
+
+- Verified redesigned Web CI and Vercel READY. Signed Android build failed dependency resolution; retry requested.
+- Implemented shared free/started-hour fee rules in Kotlin/TypeScript with 17 common fixtures; initial JS checks passed, CI pending.
+- Added functional synthetic in-memory Web demo POS, duplicate guard, fee calculation, separate cash/free settlement and passage confirmation, and session ledger. Android persistence and QR still pending.
+
 ## M0.12 — refined cross-platform design
 
 - Added original dark bento Web dashboard, responsive layout, parking schematic, line icon navigation, optional soft-blue light theme and truthful unavailable metrics.
