@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {emptyLedger,enter,quote,settle,close} from "./demo-sessions.ts";
+import {demoReport} from "./demo-reports.ts";
+const id="00000000-0000-4000-8000-000000000001",t={rate:3000,grace:0,cap:-1};
+const midnight=Date.parse("2026-12-15T18:30:00Z"),before=midnight-3600000,after=midnight+3600000;
+test("empty report has no invented traffic or duration",()=>{const r=demoReport(emptyLedger(),after,7);assert.equal(r.entries,0);assert.equal(r.cash,0);assert.equal(r.averageDurationMs,null);assert.equal(r.buckets.length,7)});
+test("IST day boundary and separate payment/passage",()=>{let l=enter(emptyLedger(),id,"DEMO-001",before,t);l=settle(l,quote(l,id,midnight),midnight);const a=demoReport(l,after,7);assert.equal(a.buckets[5].entries,1);assert.equal(a.buckets[6].date,"2026-12-16");assert.equal(a.buckets[6].cash,3000);assert.equal(a.exits,0);l=close(l,id,after);const b=demoReport(l,after,7);assert.equal(b.exits,1);assert.equal(b.averageDurationMs,7200000);assert.equal(b.cash,3000)});
+test("future events excluded",()=>{const l=enter(emptyLedger(),id,"DEMO-001",after,t);assert.equal(demoReport(l,midnight,7).entries,0)});
+test("30 day range includes old entries excluded from 7 days",()=>{const l=enter(emptyLedger(),id,"DEMO-001",midnight-8*86400000,t);assert.equal(demoReport(l,after,7).entries,0);assert.equal(demoReport(l,after,30).entries,1)});

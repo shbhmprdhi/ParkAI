@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import {capacity,vehicles,emptyLedger,enter,quote,settle,close,stats,filterSessions,parseLedger} from "../lib/demo-sessions";
 import type {Ledger,Quote,Session} from "../lib/demo-sessions";
 
-const STORAGE="parkai.demo.ledger.v1";
+import {DEMO_STORAGE_KEY as STORAGE} from "../lib/demo-reports";
 const money=(p:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(p/100);
 const timestamp=(n:number)=>new Date(n).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});
 const labels={active:"Active",exit_pending:"Awaiting exit",closed:"Closed"};

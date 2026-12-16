@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import { DemoPos } from "./demo-pos";
+import { DemoReports } from "./demo-reports";
 import tokens from "../../shared/design/tokens.json";
 import type { CSSProperties } from "react";
 
 const sections = {
   Overview: ["Command center", "Your parking workspace", "Get a complete view of your parking operations."],
   Operations: ["Desktop operations", "Entry, exit and POS", "Try the isolated desktop POS demo. Connected parking records require authenticated storage."],
+  Reports: ["Parking reports", "Traffic & settlements", "Explore actual events from your isolated demo session ledger."],
   Evidence: ["Evidence & review", "Vehicle records", "No evidence storage configured. No recognition outputs or photos are available."],
   Devices: ["Device administration", "Pairing & configuration", "No paired devices or remote command capability. Device provisioning is disabled."],
   Access: ["Owner access", "Authorization", "GitHub owner authentication is not configured. This public shell grants no operational permissions."],
@@ -18,6 +20,7 @@ const names = Object.keys(sections) as Section[];
 const paths: Record<Section | "arrow" | "sun" | "moon" | "car", string> = {
   Overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   Operations:"M4 7h16m-5-5 5 5-5 5 M20 17H4m5-5-5 5 5 5",
+  Reports:"M3 3v18h18 M7 16v-5m5 5V6m5 10V9",
   Evidence:"M3 7h18v14H3z M8 7l2-4h4l2 4 M9 14a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
   Devices:"M3 4h18v12H3z M8 21h8m-4-5v5",
   Access:"M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6",
@@ -66,7 +69,7 @@ export default function Console() {
         <div className="bento"><section className="panel site"><div className="panelhead"><div><div className="eyebrow">OPERATIONS</div><h2>Site overview</h2></div><span className="tag">Not configured</span></div><SiteDiagram/><div className="panelbottom"><span>Conceptual layout only · No live occupancy</span><button className="quiet" onClick={()=>setSection("Devices")}>Devices <Icon name="arrow"/></button></div></section>
         <section className="panel"><div className="eyebrow">SYSTEM STATUS</div><h2>Connection center</h2><div className="system-rows">{(["Devices","Access","Evidence","Data Vault"] as Section[]).map(s=><button key={s} onClick={()=>setSection(s)}><Icon name={s}/><span>{s}<small>Not configured</small></span><Icon name="arrow"/></button>)}</div></section>
         <section className="panel activity"><div className="panelhead"><div><div className="eyebrow">RECORDS</div><h2>Recent activity</h2></div><button className="quiet" onClick={()=>setSection("Operations")}>View operations <Icon name="arrow"/></button></div><div className="empty"><Icon name="Operations"/><p>No operational database connected.</p><small>Entry and exit records will appear here when enabled.</small></div></section></div>
-      </>:section==="Operations"?<DemoPos/>:<section className="panel detail"><div className="eyebrow">WORKSPACE</div><h2>{label}</h2><p>{detail}</p>{section==="Settings"&&<p><a href="https://github.com/shbhmprdhi/ParkAI/releases">Android releases on GitHub</a> · Device installation status unavailable before pairing.</p>}<button className="quiet" onClick={()=>setSection("Overview")}>Back to overview <Icon name="arrow"/></button></section>}
+      </>:section==="Operations"?<DemoPos/>:section==="Reports"?<DemoReports openOperations={()=>setSection("Operations")}/>:<section className="panel detail"><div className="eyebrow">WORKSPACE</div><h2>{label}</h2><p>{detail}</p>{section==="Settings"&&<p><a href="https://github.com/shbhmprdhi/ParkAI/releases">Android releases on GitHub</a> · Device installation status unavailable before pairing.</p>}<button className="quiet" onClick={()=>setSection("Overview")}>Back to overview <Icon name="arrow"/></button></section>}
       <footer>ParkAI · Standalone Android + Web owner console · Foundation</footer>
     </main>
   </div>;

@@ -1,5 +1,9 @@
 # Changelog
 
+## M1.4 — Web demo analytics
+
+- Added dedicated Reports view with IST daily entries/exits, recorded cash, average closed stay, 7/30-day activity chart, exact table and four automated tests. Isolated tab-local synthetic data only.
+
 ## M1.3 — Android offline parking core
 
 - Added Room-backed manual session records, separate demo/actual workspaces, entry/fee/settlement/exit, local counts and searchable history. Nine native lifecycle tests added; build and device acceptance pending.
