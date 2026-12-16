@@ -1,5 +1,9 @@
 # Changelog
 
+## M1.5 — synthetic Web Data Vault preview
+
+- Added demo-only JSONL/manifest backups, checksum validation, empty-ledger restore, targeted closed-session cleanup and seven tests. No real data or cloud credentials. Native Room debug CI passed; signed release still in progress at start.
+
 ## M1.4 verification / signed offline beta gate
 
 - Triggered one-time signed beta build for offline parking operations and added generated Room schema capture for migration review. Native build and publication not yet verified; physical acceptance pending.

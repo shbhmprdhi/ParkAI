@@ -1,0 +1,15 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {emptyLedger,enter,quote,settle,close} from "./demo-sessions.ts";
+import {createBackup,verifyBackup,deleteClosed,restoreEmpty} from "./demo-vault.ts";
+const id="00000000-0000-4000-8000-000000000001",id2="00000000-0000-4000-8000-000000000002";
+const t={rate:3000,grace:0,cap:-1},now=100000;
+const active=()=>enter(emptyLedger(),id,"DEMO-001",1000,t);
+const closed=()=>close(settle(active(),quote(active(),id,2000),2000),id,3000);
+test("backup round trip",async()=>{const l=closed(),b=await createBackup(l,now);assert.deepEqual(await verifyBackup(JSON.stringify(b.manifest),b.jsonl),l)});
+test("empty backup",async()=>{const b=await createBackup(emptyLedger(),now);assert.equal(b.manifest.bytes,0);assert.deepEqual(await verifyBackup(JSON.stringify(b.manifest),b.jsonl),emptyLedger())});
+test("changed bytes rejected",async()=>{const b=await createBackup(active(),now);await assert.rejects(()=>verifyBackup(JSON.stringify(b.manifest),b.jsonl.replace("DEMO-001","DEMO-002")))});
+test("non-test manifest rejected",async()=>{const b=await createBackup(active(),now);await assert.rejects(()=>verifyBackup(JSON.stringify({...b.manifest,isTest:false}),b.jsonl))});
+test("count mismatch rejected",async()=>{const b=await createBackup(active(),now);await assert.rejects(()=>verifyBackup(JSON.stringify({...b.manifest,records:2}),b.jsonl))});
+test("only closed selected records deleted",()=>{const l=enter(closed(),id2,"DEMO-002",4000,t);assert.equal(deleteClosed(l,[id],"DELETE DEMO").sessions[0].id,id2);assert.throws(()=>deleteClosed(l,[id2],"DELETE DEMO"));assert.throws(()=>deleteClosed(l,[id],"DELETE"))});
+test("restore empty only with typed consent",()=>{assert.deepEqual(restoreEmpty(emptyLedger(),closed(),"RESTORE DEMO"),closed());assert.throws(()=>restoreEmpty(active(),closed(),"RESTORE DEMO"));assert.throws(()=>restoreEmpty(emptyLedger(),closed(),"RESTORE"))});
