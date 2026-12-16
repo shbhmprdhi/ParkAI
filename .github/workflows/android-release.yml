@@ -12,7 +12,7 @@ concurrency:
 jobs:
   signed-build:
     if: >-
-      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '8a3ebeb4be7292065a25d64a8b66e2a7d14918f16bde2e9287d3928b1c3b0ce3' && github.event.head_commit.message == 'feat: refine cross-platform UI and repair signed beta build'))
+      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '041707a88197980f51310c64ba97cf0b77d04120f20d0a341fb3d45624c6e52d' && github.event.head_commit.message == 'fix: publish signed beta from current main'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release
@@ -134,6 +134,14 @@ jobs:
           cd release-output
           sha256sum -c SHA256SUMS.txt
           tag="android-v$VERSION"
+          # GitHub's Actions token cannot create a release at an older commit
+          # with different workflow files. Avoid a moving-main race and never
+          # relabel an older binary as built from a newer revision.
+          current="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+          if [ "$current" != "$GITHUB_SHA" ]; then
+            echo "::error::main advanced during signing. Build the current main revision before publishing."
+            exit 1
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Version already exists; refusing to overwrite a signed APK."
             exit 1
@@ -149,3 +157,5 @@ jobs:
             gh release create android-channel-beta --target "$GITHUB_SHA" --prerelease --latest=false --title "ParkAI Android beta channel" --notes "Mutable signed update pointer. Install versioned APKs, not this metadata file."
           fi
           gh release upload android-channel-beta update.json --clobber
+          gh release view "$tag" --json url,assets --jq '.url, (.assets[].name)'
+          gh release view android-channel-beta --json url,assets --jq '.url, (.assets[].name)'

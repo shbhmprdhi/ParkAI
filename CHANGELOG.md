@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.14 — signed beta publishing recovery
+
+- Verified first signed release build and artifact; GitHub release creation failed HTTP 403 after main advanced with workflow changes.
+- Added current-main provenance guard and initiated fresh signed build from current main. No new secret required for this attempt. Native fee CI passed.
+
 ## M0.13 / M1.1 — shared parking fee rules and isolated Web POS
 
 - Verified redesigned Web CI and Vercel READY. Signed Android build failed dependency resolution; retry requested.
