@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   signed-build:
-    if: github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '2b0e3be29a21e2795d52063cf5a481690c9cb8048564a763b00f26542b92db3c' && github.event.head_commit.message == 'ci: validate owner signing setup and bootstrap beta'))
+    if: >-
+      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == 'b460f541abe30b01ddceaadacf7afdfa407bae822d2e6566c855ce39d097274a' && github.event.head_commit.message == 'ci: retry signing bootstrap with valid YAML'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release
