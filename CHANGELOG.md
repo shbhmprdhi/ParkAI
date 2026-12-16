@@ -1,5 +1,11 @@
 # Changelog
 
+## M0.10 — first Web deployment and updater build verification
+
+- Vercel Hobby project parkai created with owner confirmation; initial production foundation deployment READY at https://parkai-tau.vercel.app.
+- Android updater source passed retry of lint, unit tests, debug assembly and APK artifact upload. Signed beta remains gated by owner-controlled keys and physical-device testing.
+- Added Windows signing setup details to the canonical security guide.
+
 ## M0.9 — owner-gated automatic signed beta releases
 
 - Added main-only signed APK build, authenticated beta channel and opt-in automatic release workflow. Release keys remain owner-controlled; no release published yet.

@@ -2,12 +2,12 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.9 signed beta release workflow.
+Updated: 2026-12-16 — M0.10 first Vercel deployment and updater CI verification.
 
 | Milestone | Status |
 |---|---|
 | Product and architecture planning | Canonical handoff committed |
-| M0 Android AND Web foundation, CI and updater contract | In progress (both builds passed; artifact/deployment pending) |
+| M0 Android AND Web foundation, CI and updater contract | In progress (both builds passed; Vercel READY; signed beta setup pending) |
 | M1 one-phone offline parking and web demo operations | Not started |
 | M2 connected owner console, desktop POS, auth/access | Not started |
 | M3 async sync and remote configuration | Not started |
@@ -108,3 +108,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Signed-release source commit 2decd11ec1efad4bf20318f587c1af84c7f0ed37ce197dc195cb9ea4d62cd98b. Web CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49790507554 completed successfully for the updater-linked Web settings change. Latest Android check https://github.com/shbhmprdhi/ParkAI/actions/runs/49790717326 passed SDK setup and wrapper verification; final Gradle configuration failed before compilation because numerous Maven dependencies (including previously resolved commons-io, Guava and Kotlin) were not found in configured repositories. Requested retry of failed jobs on the same run; no new app build verified yet. Earlier updater check cancelled by newer code push. No runtime updater test claimed.
 - Release workflow https://github.com/shbhmprdhi/ParkAI/actions/runs/49790717325 skipped as intended: auto-publish is not enabled. Owner needs to set up persistent APK key and separate manifest key following SECURITY_AND_CI.md, dispatch signed beta, install once and verify a subsequent signed update. Debug artifact from M0.7 remains available but cannot join signed beta.
 - Vercel shxbhm scope access now works (team and project listing succeeded, no ParkAI project found). Connector did not expose billing plan; owner confirmation of Hobby/no paid usage required before project provisioning. No project created. Supabase not configured.
+
+## M0.10 — first Vercel deployment and updater CI verification
+
+- Android updater source CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49790717326 attempt 2 passed SDK/wrapper, :app:lintDebug :app:testDebugUnitTest :app:assembleDebug, APK signature verification and artifact upload. New preview https://github.com/shbhmprdhi/ParkAI/actions/runs/49790717326/artifacts/16993884553 (9,770,029-byte ZIP; expires 2026-12-23). Debug package remains separate; trusted updater is disabled without a pinned key. Signed release and real-device updater still untested.
+- Owner confirmed Vercel Hobby and requested deployment. Created Git-linked parkai project in shxbhm, project ID prj_W9z2INFuvxC6WNOeoft9Eb8EM5te; root web/, Node 22.x, npm ci, npm run build, shared source outside root enabled, telemetry disabled, affected-project deployment option enabled. No custom domain, paid add-ons, secrets or Supabase resources configured. Production deployment dpl_A82XCtdVCXghxfUD9q6mWkNgg1Z1 from d0fb46e1635100f913ab1dedf8f3292825cda1532e1b638de876608cbb0796da reports READY; Vercel logs show Next 16.5.2, TypeScript passed, 3/3 static pages generated, 0 npm audit vulnerabilities at run time, build completed in 20s. Assigned production domain https://parkai-tau.vercel.app and alias https://parkai-shxbhm.vercel.app. Project dashboard https://vercel.com/shxbhm/parkai. Browser smoke/runtime log verification pending; current web is unconfigured foundation only. Owner plan confirmation relied on owner because connector does not expose billing.
+- Owner has PC access and requested key setup. Do not generate/disclose permanent private keys in chat; use local trusted JDK/OpenSSL commands and owner GitHub environment secrets, as documented in SECURITY_AND_CI.md. Next: owner configures keys and dispatches signed beta; verify first release and subsequent signed in-place update, then M1. Supabase not configured; no live parking data.
