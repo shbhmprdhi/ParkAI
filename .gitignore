@@ -1,0 +1,37 @@
+# Local secrets/build artifacts — adapt when code is added
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+local.properties
+.gradle/
+**/build/
+node_modules/
+.next/
+*.apk
+*.aab
+# Real vehicle evidence and local exports must never be committed
+local-evidence/
+exports/
+
+# Private references and real data / archive staging — never publish to Git
+private-reference-pack/
+private-references/
+docs/references/
+backup-staging/
+backups/
+archives/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.zip.age
+*.pem
+*.key
+*.agekey
+*.log
+.envrc
+.vercel/
