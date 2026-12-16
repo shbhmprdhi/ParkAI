@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M1.5 Web demo Data Vault / alpha.8 signed Android beta.
+Updated: 2026-12-16 — M1.6 versioned QR parking tickets.
 
 | Milestone | Status |
 |---|---|
@@ -187,3 +187,7 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Preserved actual compiler-generated Room schema v1 from signed CI job 153584508685 at android/app/schemas/com.parkai.app.ParkingDatabase/1.json, identityHash dabf6ba2991e37f2662514980d86f21e. This is schema-only, no records. Future migrations must preserve it.
 - Web PR https://github.com/shbhmprdhi/ParkAI/pull/2 passed checks https://github.com/shbhmprdhi/ParkAI/actions/runs/49844677939 (55 tests total: 14 updater, 17 fees, 13 lifecycle, four reports, seven vault; typecheck/build). Vercel preview dpl_AX3DGZ7s9Yavg8t9yPKd1vijFBbS READY. Merged after signed release success into 636c3db73bf7a9473bfb35f349a834e46899003e6574d3dfd3118af3c368e006; production deployment pending at checkpoint. No live auth, cloud/actual archive or browser E2E claim.
 - Next: verify production deploy; cross-platform QR tickets, device acceptance and DB persistence/migration tests; then M2 Supabase owner auth, RLS and device pairing. No new secrets or fees.
+
+## M1.6 — cross-platform parking QR ticket
+
+- Added shared opaque versioned PARKAI:1:D/A:UUID ticket contract and 10 shared parser fixtures; rejects wrong workspace, malformed UUIDs, unknown version, arbitrary URLs/payment payloads. QR does not authenticate holder, authorize payment/gate or transfer real data. Exact lookup remains local/tab-only until sync. Added actual local QR rendering on both platforms, printable Web ticket QR, paste/scanner-text lookup; camera scanning and physical decode acceptance pending. Android ZXing core 3.5.4 (Apache-2.0), Web qrcode-generator 2.0.4 (MIT), pinned, no remote QR service. npm lock entry integrity sourced from existing public lock and must pass npm ci registry verification. Android unit test decodes generated matrix via ZXing. CI/build pending; no new APK claimed. No Room schema changes. Sources: https://central.sonatype.com/artifact/com.google.zxing/core/3.5.4 and https://www.npmjs.com/package/qrcode-generator. No paid services.

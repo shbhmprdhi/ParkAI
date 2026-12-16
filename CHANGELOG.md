@@ -1,5 +1,9 @@
 # Changelog
 
+## M1.6 — QR parking tickets
+
+- Added real locally generated parking QR codes on Android and Web, versioned opaque payload with demo/actual isolation, manual/scanner-text lookup and shared parser fixtures. No payment QR, no camera scanner yet. Build checks pending.
+
 ## M1.5 verification — alpha.8 and demo Data Vault
 
 - Published signed alpha.8 APK and beta channel update manifest. Room schema v1 captured from release CI and committed. Device update and persistence testing pending.

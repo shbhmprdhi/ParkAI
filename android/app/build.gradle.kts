@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     implementation(libs.room.runtime)
+    implementation(libs.zxing.core)
     annotationProcessor(libs.room.compiler)
     testImplementation(libs.junit)
 }
@@ -46,4 +47,7 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     val fixtures = rootProject.file("../shared/parking/fee-cases.tsv")
     inputs.file(fixtures)
     systemProperty("parkai.feeFixtures", fixtures.absolutePath)
+    val tickets = rootProject.file("../shared/parking/ticket-cases.tsv")
+    inputs.file(tickets)
+    systemProperty("parkai.ticketFixtures", tickets.absolutePath)
 }

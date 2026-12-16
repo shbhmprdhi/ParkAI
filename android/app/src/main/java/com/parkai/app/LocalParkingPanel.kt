@@ -28,6 +28,7 @@ internal fun LocalParkingPanel(test:Boolean, onSummary:(LocalSummary?)->Unit) {
     var rate by rememberSaveable(test){mutableLongStateOf(3000)}
     var grace by rememberSaveable(test){mutableLongStateOf(0)}
     var cap by rememberSaveable(test){mutableLongStateOf(-1)}
+    var ticketInput by rememberSaveable(test){mutableStateOf("")}
     var query by rememberSaveable(test){mutableStateOf("")}
     var page by rememberSaveable(test){mutableIntStateOf(0)}
     var busy by remember{mutableStateOf(false)}
@@ -67,7 +68,9 @@ internal fun LocalParkingPanel(test:Boolean, onSummary:(LocalSummary?)->Unit) {
     }
     selected?.let { row ->
         InfoCard("Parking ticket",row.plate.ifBlank{"No-read vehicle"}) {
-            Text(row.id,style=MaterialTheme.typography.bodySmall)
+            TicketQr(row.id,test)
+            Text("Parking lookup code · Not payment",style=MaterialTheme.typography.bodySmall)
+            Text(ParkingTicket.payload(row.id,test),style=MaterialTheme.typography.bodySmall)
             Text("Entry · "+date(row.entryMs)+" IST")
             Text("Rate "+rupees(row.ratePaise)+" / started hour · Grace "+row.graceMinutes+" min")
             Text("Status · "+row.status.replace('_',' '))
@@ -84,6 +87,13 @@ internal fun LocalParkingPanel(test:Boolean, onSummary:(LocalSummary?)->Unit) {
             }
             TextButton(onClick={selected=null;quote=null}){Text("Close ticket view")}
         }
+    }
+    InfoCard("Ticket lookup","Paste or enter a scanned ParkAI QR payload. Only the selected local workspace is searched.") {
+        OutlinedTextField(value=ticketInput,onValueChange={ticketInput=it.take(100)},label={Text("Ticket QR payload")},singleLine=true,modifier=Modifier.fillMaxWidth(),enabled=!busy)
+        OutlinedButton(enabled=!busy&&ticketInput.isNotBlank(),onClick={act{
+            val id=ParkingTicket.parse(ticketInput,test)
+            selected=requireNotNull(store.find(test,id)){"Ticket not found on this device."};quote=null;message="Ticket located. Review before settlement."
+        }},modifier=Modifier.fillMaxWidth()){Text("Find ticket")}
     }
     InfoCard("Session history","Search by plate or ticket ID. Up to 100 records per page.") {
         OutlinedTextField(value=query,onValueChange={query=it.take(64);page=0},label={Text("Find session")},singleLine=true,modifier=Modifier.fillMaxWidth(),enabled=!busy)

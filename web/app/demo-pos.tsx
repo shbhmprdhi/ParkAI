@@ -1,5 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
+import {TicketQr} from "./ticket-qr";
+import {ticketPayload,parseTicket} from "../../shared/parking/ticket";
 import {capacity,vehicles,emptyLedger,enter,quote,settle,close,stats,filterSessions,parseLedger} from "../lib/demo-sessions";
 import type {Ledger,Quote,Session} from "../lib/demo-sessions";
 
@@ -8,7 +10,7 @@ const money=(p:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency
 const timestamp=(n:number)=>new Date(n).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});
 const labels={active:"Active",exit_pending:"Awaiting exit",closed:"Closed"};
 function Ticket({session}:{session:Session}){
-  return <article className="parking-ticket"><div className="ticket-head"><strong>ParkAI</strong><span>DEMO · NOT VALID</span></div><h2>{session.vehicle}</h2><div className="ticket-body"><span>Entry (IST)</span><b>{timestamp(session.entry)}</b><span>Tariff</span><b>{money(session.tariff.rate)} / started hr</b><span>Grace</span><b>{session.tariff.grace} min</b><span>Cap</span><b>{session.tariff.cap===-1?"None":money(session.tariff.cap)}</b><span>Status</span><b>{labels[session.status]}</b>{session.closedAt!==undefined&&<><span>Exit (IST)</span><b>{timestamp(session.closedAt)}</b></>}</div><div className="ticket-total"><span>Recorded settlement</span><strong>{session.fee===undefined?"—":money(session.fee)}</strong></div><p className="ticket-id">{session.id}</p><small>Sample ticket · No payment QR · Scannable ticket QR pending</small></article>;
+  return <article className="parking-ticket"><div className="ticket-head"><strong>ParkAI</strong><span>DEMO · NOT VALID</span></div><h2>{session.vehicle}</h2><div className="ticket-body"><span>Entry (IST)</span><b>{timestamp(session.entry)}</b><span>Tariff</span><b>{money(session.tariff.rate)} / started hr</b><span>Grace</span><b>{session.tariff.grace} min</b><span>Cap</span><b>{session.tariff.cap===-1?"None":money(session.tariff.cap)}</b><span>Status</span><b>{labels[session.status]}</b>{session.closedAt!==undefined&&<><span>Exit (IST)</span><b>{timestamp(session.closedAt)}</b></>}</div><div className="ticket-total"><span>Recorded settlement</span><strong>{session.fee===undefined?"—":money(session.fee)}</strong></div><TicketQr id={session.id}/><p className="ticket-id">{ticketPayload(session.id,"D")}</p><small>Sample parking lookup QR · Not payment</small></article>;
 }
 export function DemoPos(){
   const [ledger,setLedger]=useState<Ledger>(emptyLedger);
@@ -20,6 +22,7 @@ export function DemoPos(){
   const [grace,setGrace]=useState(0);
   const [cap,setCap]=useState(-1);
   const [selected,setSelected]=useState("");
+  const [ticketInput,setTicketInput]=useState("");
   const [quoted,setQuoted]=useState<Quote|null>(null);
   const [query,setQuery]=useState("");
   const [status,setStatus]=useState("all");
@@ -49,6 +52,7 @@ export function DemoPos(){
         <button className="primary" disabled={!ready||blocked} onClick={()=>action(()=>{const id=crypto.randomUUID();commit(enter(ledger,id,vehicle,Date.now(),{rate,grace,cap}),"Demo entry confirmed.");select(id)})}>Confirm demo entry</button>
       </section>
       <section className="panel"><div className="eyebrow">DEMO CHECKOUT</div><h2>Settlement & passage</h2>
+        <label>Ticket QR payload<input value={ticketInput} onChange={e=>setTicketInput(e.target.value)} maxLength={100} placeholder="PARKAI:1:D:…"/></label><button className="quiet" disabled={!ready||blocked||!ticketInput.trim()} onClick={()=>action(()=>{const id=parseTicket(ticketInput,"D");if(!ledger.sessions.some(s=>s.id===id))throw Error("Ticket not found in this demo tab.");select(id);setNotice("Ticket found. Review before checkout.")})}>Find by QR payload</button>
         <label>Session<select value={selected} onChange={e=>select(e.target.value)}><option value="">Select ticket</option>{ledger.sessions.map(s=><option value={s.id} key={s.id}>{s.vehicle} · {s.id.slice(0,8)} · {labels[s.status]}</option>)}</select></label>
         {current&&<><Ticket session={current}/>
           <div className="actions"><button className="quiet" onClick={()=>window.print()}>Print demo ticket</button>
