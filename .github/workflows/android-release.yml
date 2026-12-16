@@ -1,0 +1,112 @@
+name: Android signed beta release
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'shared/**', '.github/workflows/android-release.yml', 'scripts/release-android.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: parkai-android-beta-release
+  cancel-in-progress: false
+jobs:
+  signed-build:
+    if: github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: android-release
+    env:
+      PARKAI_UPDATE_PUBLIC_KEY: ${{ vars.PARKAI_UPDATE_PUBLIC_KEY }}
+      PARKAI_VERSION_CODE: ${{ github.run_number }}
+      PARKAI_VERSION_NAME: 0.1.0-alpha.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c
+        with:
+          cache-disabled: true
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+      - name: Check trust configuration
+        run: |
+          set -euo pipefail
+          test -n "$PARKAI_UPDATE_PUBLIC_KEY"
+          printf '%s' "$PARKAI_UPDATE_PUBLIC_KEY" | base64 -d | openssl pkey -pubin -inform DER -noout
+      - working-directory: android
+        run: |
+          echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+          ./gradlew --no-daemon :app:lintRelease :app:testReleaseUnitTest :app:assembleRelease
+      - name: Sign APK and authenticated update envelope
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          UPDATE_MANIFEST_SIGNING_KEY: ${{ secrets.UPDATE_MANIFEST_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          test -n "$ANDROID_KEYSTORE_BASE64" && test -n "$ANDROID_KEYSTORE_PASSWORD" && test -n "$ANDROID_KEY_ALIAS" && test -n "$ANDROID_KEY_PASSWORD" && test -n "$UPDATE_MANIFEST_SIGNING_KEY"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$tmp/keystore"
+          printf '%s' "$UPDATE_MANIFEST_SIGNING_KEY" | base64 -d > "$tmp/manifest.pem"
+          printf '%s' "$PARKAI_UPDATE_PUBLIC_KEY" | base64 -d > "$tmp/pinned.der"
+          openssl pkey -in "$tmp/manifest.pem" -pubout -outform DER > "$tmp/actual.der"
+          cmp "$tmp/pinned.der" "$tmp/actual.der"
+          openssl ec -in "$tmp/manifest.pem" -check -noout
+          mkdir -p release-output
+          apk="release-output/ParkAI-$PARKAI_VERSION_NAME-universal.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$tmp/keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$apk" android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+          python3 scripts/release-android.py "$apk" "$tmp/manifest.pem" "$tmp/pinned.der"
+          (cd release-output && sha256sum ./*.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signed-beta
+          path: release-output/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: signed-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: signed-beta
+          path: release-output
+      - name: Publish versioned APK and advance beta channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: 0.1.0-alpha.${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          cd release-output
+          sha256sum -c SHA256SUMS.txt
+          tag="android-v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Version already exists; refusing to overwrite a signed APK."
+            exit 1
+          fi
+          if gh release view android-channel-beta >/dev/null 2>&1; then
+            tmp="$(mktemp -d)"
+            trap 'rm -rf "$tmp"' EXIT
+            gh release download android-channel-beta --pattern update.json --dir "$tmp"
+            python3 -c 'import base64,json,sys; old=json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["metadata"]["versionCode"]; new=json.loads(base64.b64decode(json.load(open("update.json"))["payload"]))["metadata"]["versionCode"]; assert new > old, "channel rollback refused"' "$tmp/update.json"
+          fi
+          gh release create "$tag" "ParkAI-$VERSION-universal.apk" SHA256SUMS.txt update.json --target "$GITHUB_SHA" --prerelease --latest=false --title "ParkAI $VERSION" --notes "Signed beta APK. Test only; no production parking records until acceptance."
+          if ! gh release view android-channel-beta >/dev/null 2>&1; then
+            gh release create android-channel-beta --target "$GITHUB_SHA" --prerelease --latest=false --title "ParkAI Android beta channel" --notes "Mutable signed update pointer. Install versioned APKs, not this metadata file."
+          fi
+          gh release upload android-channel-beta update.json --clobber

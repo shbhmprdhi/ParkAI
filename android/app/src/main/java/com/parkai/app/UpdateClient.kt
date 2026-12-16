@@ -106,11 +106,12 @@ internal class UpdateClient(private val context: Context) {
         check(configured)
         directory.mkdirs()
         require(directory.usableSpace > update.sizeBytes + 16L * 1024 * 1024) { "Not enough free storage" }
-        val partial = File.createTempFile("update-", ".part", directory)
+        val partial = File.createTempFile("update-", ".apk", directory)
         val target = File(directory, "ParkAI-" + update.versionCode + ".apk")
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             var bytes = 0L
+            var reported = -1
             val connection = open(update.url)
             try {
                 val declared = connection.contentLengthLong
@@ -126,7 +127,11 @@ internal class UpdateClient(private val context: Context) {
                             require(bytes <= update.sizeBytes) { "APK exceeds signed size" }
                             digest.update(buffer, 0, n)
                             out.write(buffer, 0, n)
-                            onProgress(bytes.toFloat() / update.sizeBytes.toFloat())
+                            val percent = (bytes * 100 / update.sizeBytes).toInt()
+                            if (percent != reported) {
+                                reported = percent
+                                onProgress(percent / 100f)
+                            }
                         }
                     }
                 }

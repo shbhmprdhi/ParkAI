@@ -65,3 +65,20 @@ APK updater uses direct public GitHub asset URLs, no PAT, no general-purpose Ver
 - Supabase RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
 
 No cloud resource has been created or credentials generated. This is a design and implementation contract, not evidence that the setup is working.
+
+## Owner setup — signed Android beta (M0.9)
+
+The temporary CI preview is com.parkai.app.debug. The signed beta uses the permanent package com.parkai.app and persistent owner-held APK certificate; do not migrate production data into the debug preview. One first manual beta installation is required. Subsequent new versions are offered by the built-in updater at launch or Settings → Check for updates. Android requires user installer confirmation and may require allowing this app to install unknown apps. Never uninstall the signed beta to update it.
+
+Owner creates and backs up **two different private keys offline** (example commands on a trusted computer with JDK and OpenSSL, prompts handled locally):
+
+```sh
+umask 077
+keytool -genkeypair -keystore parkai-release.p12 -storetype PKCS12 -alias parkai -keyalg RSA -keysize 3072 -validity 10000
+openssl ecparam -name prime256v1 -genkey -noout -out parkai-manifest.pem
+openssl pkey -in parkai-manifest.pem -pubout -outform DER -out parkai-manifest-public.der
+```
+
+Keep keys and passphrases offline; do not use a public/shared computer or commit key files. Create GitHub environment android-release, restrict deployments to main, and require reviewer/branch protections where available. Add environment secrets ANDROID_KEYSTORE_BASE64 (base64 of PKCS12), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS (parkai), ANDROID_KEY_PASSWORD (PKCS12 generally uses store password), UPDATE_MANIFEST_SIGNING_KEY (base64 of private PEM). Add repository Actions variable PARKAI_UPDATE_PUBLIC_KEY (single-line base64 of public DER only). Base64 is not encryption; enter secrets directly in GitHub Settings. For encoding locally use e.g. openssl base64 -A -in path; do not paste output into chat. Only public DER may be shared. Back up keys securely: losing APK key prevents seamless upgrades; losing pinned manifest key requires a carefully planned signed migration.
+
+Start via Actions → Android signed beta release → Run workflow on main. Verify signature and CI results, download the versioned APK from Releases, then install once. After owner has reviewed protected settings and first beta test, set repository variable PARKAI_AUTO_RELEASE=true to publish signed beta APKs automatically for Android/shared code pushes on main (not PRs or archive tags). Leave it unset until ready. Do not enable immutable releases: android-channel-beta is a mutable pointer to authenticated update.json; version-specific APK release assets are never intentionally overwritten. Rerun of a published version fails closed. A failed update never triggers uninstall. Repeated updates require actual device acceptance tests, including same-key install and storage migration. No external service fees added.

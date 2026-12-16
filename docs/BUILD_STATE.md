@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.8 in-app updater implementation.
+Updated: 2026-12-16 — M0.9 signed beta release workflow.
 
 | Milestone | Status |
 |---|---|
@@ -97,3 +97,8 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Previous CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49786556675 passed lint, native tests, assemble, apksigner and upload. Debug preview artifact https://github.com/shbhmprdhi/ParkAI/actions/runs/49786556675/artifacts/16993856180 (expires 2026-12-23); debug ID cannot update to production ID. Owner requested in-app updates with a bottom sheet, signed changelog, size, metered warning, skip/later, progress and Android installer. Reference kept private, original ParkAI UI.
 - Implemented automatic launch/manual check for pinned-key beta builds, signed envelope, verified download with cancellation, package/cert/version checks and OS installation handoff. No downloader in untrusted/debug builds. Actual APK upgrade, restart and data retention require physical testing. Retry starts from zero; no background/resumable worker yet. Web settings links to releases without claiming device state. New CI pending; no signed release or configured key yet.
 - Next: add owner-controlled release signing workflow and bootstrap instructions, verify native/Web build, configure key pair and release environment with owner, install first beta once. Vercel authorization previously outstanding; no deploy claimed.
+
+## M0.9 — signed release automation
+
+- Added owner-gated Android signed beta workflow: protected android-release environment, main-only dispatch/opt-in auto-publish, lint/tests/assembleRelease, persistent owner APK key, separate manifest signature, versioned prerelease APK + checksum, mutable authenticated beta channel envelope. Signing job has read-only contents; publish job has write access but no private signing secrets. No workflow runs with credentials on fork PRs.
+- Corrected temp APK extension for archive parsing and limited progress state updates to percentage changes. Added key setup and bootstrap instructions in SECURITY_AND_CI.md. No private keys generated or stored, no beta published, no release workflow executed with secrets; runtime upgrade not yet verified. Prior source commit 7e70374269a1d39dc24233d9a520fcf2c3d8fe35a4e552f8e0d8fa9a24ddeabd CI launched. Next verify current Android/Web CI, configure owner secrets/variable, dispatch beta, install once and verify second signed update. No fees or Vercel provisioning.

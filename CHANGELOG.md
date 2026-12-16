@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.9 — owner-gated automatic signed beta releases
+
+- Added main-only signed APK build, authenticated beta channel and opt-in automatic release workflow. Release keys remain owner-controlled; no release published yet.
+- Improved updater download progress and private APK staging. Added secure bootstrap instructions.
+
 ## M0.8 — native in-app updater
 
 - Verified previous debug APK artifact and added signed beta update envelope, launch/manual checks, original update sheet, progress/cancellation, APK integrity/identity verification and OS installer handoff. Release key setup and device validation pending.
