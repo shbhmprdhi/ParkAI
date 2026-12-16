@@ -12,7 +12,7 @@ concurrency:
 jobs:
   signed-build:
     if: >-
-      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '041707a88197980f51310c64ba97cf0b77d04120f20d0a341fb3d45624c6e52d' && github.event.head_commit.message == 'fix: publish signed beta from current main'))
+      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '05df10c168d8b93ff3e6013165bf0177b156056f9a0ae17523e2f2e48818aa2e' && github.event.head_commit.message == 'ci: build signed offline parking beta'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release
@@ -82,6 +82,12 @@ jobs:
         run: |
           echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
           ./gradlew --no-daemon :app:lintRelease :app:testDebugUnitTest :app:assembleRelease
+      - name: Capture generated Room schema for migration review
+        run: |
+          set -euo pipefail
+          schema=android/app/schemas/com.parkai.app.ParkingDatabase/1.json
+          test -s "$schema"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["database"]["version"] == 1; print("PARKAI_ROOM_SCHEMA_BEGIN"); print(json.dumps(d,separators=(",",":"))); print("PARKAI_ROOM_SCHEMA_END")' "$schema"
       - name: Sign APK and authenticated update envelope
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

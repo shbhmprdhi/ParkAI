@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.15 signed beta published / M1.2 Web session management.
+Updated: 2026-12-16 — M1.4 Web reports verified / M1.3 native offline beta build.
 
 | Milestone | Status |
 |---|---|
@@ -169,3 +169,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 
 - Added Reports navigation and an isolated demo analytics view from the same tab-scoped session ledger. Seven/30-day IST buckets, separate confirmed exits and cash settlement dates, mean closed duration, traffic chart with exact daily table, empty/unavailable states, refresh and responsive layouts. Four new reporting tests include midnight boundary, future records, empty data and range selection. No third-party dependency, no fabricated analytics or real records. Web CI and Vercel deployment pending at commit creation.
 - M1.3 Android debug CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49843329122 still in progress at previous check. First signed alpha.6 remains valid; do not claim new signed beta without release verification.
+
+### M1.3/M1.4 verification checkpoint
+
+- Web CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49843584888 completed successfully: 14 updater, 17 fee, 13 demo session and four reporting tests (48 total), locked npm install, TypeScript and Next.js build. Vercel production deployment dpl_CbGtEwxbGvghMHwNgtzkVB4Rtenk READY with production alias https://parkai-tau.vercel.app. Browser interaction/printing still not independently tested.
+- Android M1.3 source a1e24c400b72af2546bf09f96d692e8be076a0550c043b7572f7b4edc72c3858, debug check https://github.com/shbhmprdhi/ParkAI/actions/runs/49843329122 in progress at checkpoint. New one-time release bootstrap from current main, subject to existing signing/build/test/publish gates; no auto-release variable change. Added release CI output of generated Room v1 schema (code only, no actual records) for later commit and migration review. Keep main stable during signing. No native DB execution/physical acceptance claimed. Alpha.6 remains the verified public signed APK until new release succeeds.
+- Owner should install alpha.6 if not yet installed and try next signed beta through Settings → Check for updates when published. Use synthetic demo first. Next: verify native compile, capture generated schema, test database persistence/restart and actual in-place upgrade, implement QR tickets on both platforms. No Supabase setup required yet.

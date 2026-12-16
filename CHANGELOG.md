@@ -1,8 +1,12 @@
 # Changelog
 
+## M1.4 verification / signed offline beta gate
+
+- Triggered one-time signed beta build for offline parking operations and added generated Room schema capture for migration review. Native build and publication not yet verified; physical acceptance pending.
+
 ## M1.4 — Web demo analytics
 
-- Added dedicated Reports view with IST daily entries/exits, recorded cash, average closed stay, 7/30-day activity chart, exact table and four automated tests. Isolated tab-local synthetic data only.
+- Added dedicated Reports view with IST daily entries/exits, recorded cash, average closed stay, 7/30-day activity chart, exact table and four automated tests. Isolated tab-local synthetic data only. All 48 Web tests passed; Vercel production deployment READY.
 
 ## M1.3 — Android offline parking core
 
