@@ -15,7 +15,7 @@ export function enter(ledger:Ledger,id:string,vehicle:string,entry:number,tariff
   if(ledger.sessions.length>=500)throw Error("Demo ledger is full. Reset test records before continuing.");
   if(ledger.sessions.some(s=>s.id===id||s.vehicle===vehicle&&s.status!=="closed"))throw Error("Duplicate ticket or open vehicle session.");
   if(ledger.sessions.filter(s=>s.status!=="closed").length>=capacity)throw Error("Demo capacity reached.");
-  return {...ledger,sessions:[{id,vehicle,entry,tariff:{...tariff},status:"active"},...ledger.sessions]};
+  return {...ledger,sessions:[{id,vehicle,entry,tariff:{rate:tariff.rate,grace:tariff.grace,cap:tariff.cap},status:"active"},...ledger.sessions]};
 }
 function get(ledger:Ledger,id:string){const s=ledger.sessions.find(x=>x.id===id);if(!s)throw Error("Ticket not found.");return s;}
 function replace(ledger:Ledger,s:Session):Ledger{return {...ledger,sessions:ledger.sessions.map(x=>x.id===s.id?s:x)};}

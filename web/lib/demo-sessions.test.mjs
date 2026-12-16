@@ -17,3 +17,5 @@ test("free settlement",()=>{const l=enter(emptyLedger(),id,"DEMO-001",start,{rat
 test("storage round trip incl repeated plate",()=>{const c=close(settle(opened(),q(),q().at),id,q().at);const l=enter(c,id2,"DEMO-001",q().at+1,t);assert.deepEqual(parseLedger(JSON.stringify(l)),l)});
 test("corrupt storage rejected",()=>{assert.throws(()=>parseLedger("{}"));assert.throws(()=>parseLedger(JSON.stringify({version:1,sessions:[opened().sessions[0],opened().sessions[0]]})));assert.throws(()=>parseLedger(JSON.stringify({version:1,sessions:[{...opened().sessions[0],vehicle:"REAL"}]})))});
 test("filters status, case insensitive search",()=>{assert.equal(filterSessions(opened(),"demo-001","active").length,1);assert.equal(filterSessions(opened(),"demo-001","closed").length,0);assert.equal(filterSessions(opened(),"00000000","all").length,1)});
+
+test("storage reconstruction removes unrecognized properties",()=>{const l=opened();const x={...l.sessions[0],unexpected:"not retained",tariff:{...t,unexpected:"not retained"}};assert.deepEqual(parseLedger(JSON.stringify({version:1,sessions:[x]})),l)});

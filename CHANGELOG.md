@@ -3,7 +3,7 @@
 ## M1.2 — Web demo session management (branch)
 
 - Added tab-persistent synthetic POS ledger, validated lifecycle, frozen tariff settings, grace/cap, occupancy and settlement counters, printable demo tickets, searchable paginated history and explicit reset. No real data or payment/gate actions.
-- Added 12 lifecycle and storage tests; CI pending. Kept main unchanged during Android publishing.
+- Added 13 lifecycle and storage tests; CI pending. Kept main unchanged during Android publishing.
 
 ## M0.14 — signed beta publishing recovery
 
