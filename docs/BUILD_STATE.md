@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.5 reproducible tooling.
+Updated: 2026-12-16 — M0.6 dependency compatibility and signature primitive.
 
 | Milestone | Status |
 |---|---|
@@ -72,3 +72,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - M0.4 source commit c704b8ac251eae375f7c92d4658788d32cf8cb54cb373bf73a1e87cbba5b7ac3. Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785075828 passed the test and production build step; captured actual npm lock v3 (73 entries including root and optional platforms), checked direct pins, integrity fields and npm registry URLs, committed it. Removed temporary public lock log and fallback generation; npm ci is mandatory. Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785075796 successfully installed API 36; Gradle step in progress when checked.
 - Added Gradle wrapper scripts and JAR from official gradle/gradle v9.6.0 tag. Replaced upstream bootstrap RC URL with stable 9.6.0 distribution and official SHA-256 from https://gradle.org/release-checksums/. CI validates JAR against official checksum before execution, and uses ./gradlew. Actual wrapper validation/build pending. Upstream scripts/JAR retain upstream Apache license notices.
 - Next: verify Android compile, wrapper, locked Web build, then implement signature primitive and trusted updater. No owner input required yet.
+
+## M0.6 — Android dependency compatibility and signature primitive
+
+- M0.5 commit 35b9f8c6d0d921f3f434e3bb7cc9683ebfe87044fc18612b8ff86405adb25c94. M0.4 Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785075796 reached Gradle but failed :app:checkDebugAarMetadata: 11 AndroidX dependencies in latest Compose BOM require higher compile SDK. Switched to stable Compose BOM 2026.02.01 and Activity 1.12.4, expected API 36 compatibility; actual resolution/compilation pending. No disabled metadata checks or preview SDK.
+- Added bounded ECDSA P-256 exact-byte detached manifest signature verifier and seven JUnit cases (ephemeral keys only). No configured trusted key, downloader or install path. Native test results pending.
+- M0.5 CI run links https://github.com/shbhmprdhi/ParkAI/actions/runs/49785459575 and https://github.com/shbhmprdhi/ParkAI/actions/runs/49785459592; queued at initial check. Next verify wrapper checksum, actual compilation, locked Web build and signature tests. Owner participation not required until authorized signing/release/cloud setup. No services provisioned.

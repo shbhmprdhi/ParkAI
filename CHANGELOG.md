@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.6 — Android dependency compatibility and signature primitive
+
+- Pinned a stable earlier Compose BOM and Activity line after API 37 metadata requirements prevented Android compilation with API 36.
+- Added native exact-byte ECDSA manifest signature verification primitive and seven tests; no trusted release key configured or download/install authorized.
+
 ## M0.5 — reproducible tooling
 
 - Committed CI-generated npm lockfile and switched to mandatory npm ci.
