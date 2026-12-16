@@ -122,3 +122,5 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Next: inspect preflight and release job, verify published APK and channel metadata; then install first signed beta and test subsequent upgrade. No real parking data yet.
 
 - Initial bootstrap run https://github.com/shbhmprdhi/ParkAI/actions/runs/49795476056 failed workflow parsing before any jobs (plain YAML condition contained colon-space). Changed condition to a folded scalar and bound the retry to previous SHA b460f541abe30b01ddceaadacf7afdfa407bae822d2e6566c855ce39d097274a; no secrets accessed in failed run.
+
+- Bootstrap retry https://github.com/shbhmprdhi/ParkAI/actions/runs/49795556287 (release run 3) passed the non-disclosing signing preflight: all six settings accessible, PKCS12 opened with configured alias/password, manifest P-256 public key matches private key, challenge signature verified. No secret values retrieved. Signed beta compilation/publishing still in progress at checkpoint; do not claim release until successful. Auto-release remains opt-in; install first beta and test subsequent update before enabling it.
