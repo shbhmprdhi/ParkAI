@@ -1,5 +1,11 @@
 # Changelog
 
+## M0.7 — verified Android build and preview artifact pipeline
+
+- Android lint, unit tests and debug APK assembly passed in GitHub Actions; Web production build also passed.
+- Added main-only checksum-verified, debug-signed APK artifact for testing; isolated debug application ID and preview label. Artifact upload pending new CI. No production signing or release.
+- Vercel requested by owner; team scope access authorization required before deployment.
+
 ## M0.6 — Android dependency compatibility and signature primitive
 
 - Locked Web CI passed npm ci, 14 shared tests, TypeScript and production compilation. Official Gradle wrapper checksum verified in CI; latest Android compile remains pending.

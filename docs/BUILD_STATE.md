@@ -2,12 +2,12 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.6 dependency compatibility and signature primitive.
+Updated: 2026-12-16 — M0.7 Android build verified; debug artifact pipeline.
 
 | Milestone | Status |
 |---|---|
 | Product and architecture planning | Canonical handoff committed |
-| M0 Android AND Web foundation, CI and updater contract | In progress (Web CI passed; Android pending) |
+| M0 Android AND Web foundation, CI and updater contract | In progress (both builds passed; artifact/deployment pending) |
 | M1 one-phone offline parking and web demo operations | Not started |
 | M2 connected owner console, desktop POS, auth/access | Not started |
 | M3 async sync and remote configuration | Not started |
@@ -84,3 +84,10 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Source commit b4f9c476be3a45130973bee5c6ceb2ab6bc71bc3a185626c3b813dca5e228990. Locked Web build https://github.com/shbhmprdhi/ParkAI/actions/runs/49785600591: npm ci installed 36 packages; audit reported 0 vulnerabilities at run time; 14/14 shared tests, TypeScript check and Next.js 16.5.2 production build passed. Prior locked Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785459592 also succeeded.
 - Android wrapper SHA-256 check passed in https://github.com/shbhmprdhi/ParkAI/actions/runs/49785459575, which was cancelled by the newer source push before final compilation. Latest Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785600705 passed SDK setup and wrapper checksum, but Gradle was still running at verification checkpoint; native build, lint and 21 unit tests not yet claimed as passed.
 - No owner action needed for code/CI. Future owner-controlled steps: authorize Vercel Hobby deployment and Supabase Free project when appropriate, provision owner-controlled signing/manifest keys and protected GitHub release secrets outside chat, then test install on an Android device. No actual service creation, release publishing or real data ingestion in this increment. Next concrete task: inspect latest Android run and fix any remaining issues before completing M0.
+
+## M0.7 — Android CI green and installable preview pipeline
+
+- Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785600705 completed successfully: Gradle :app:lintDebug :app:testDebugUnitTest :app:assembleDebug, BUILD SUCCESSFUL in 2m 39s; no artifact was retained by that workflow. Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785600591 also passed. Both native and Web source now build successfully in CI.
+- Owner requested an installable APK and Vercel deployment. Added main-only debug APK upload (seven-day retention), Android apksigner verification and SHA-256 checksum, isolated debug package com.parkai.app.debug and ParkAI Preview label. Debug signing is not production signing; clean hosted runner keys may change, requiring uninstall for another preview. Do not use for actual parking data. No production release or signing key configured. New artifact CI pending at commit creation.
+- Vercel access check returned HTTP 403 for scope shxbhm; existing connection needs owner team-access authorization. No project/deployment created; verify Hobby scope before creation, set root web/ and include shared source outside root. Owner requested deployment, but access consent is required. Supabase remains unconfigured.
+- Next: verify artifact upload and provide install instructions; verify Vercel access/plan and deploy foundation without real data; complete M0 acceptance and start M1.

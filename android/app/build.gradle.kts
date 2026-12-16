@@ -12,6 +12,12 @@ android {
         versionCode = 1
         versionName = "0.1.0-alpha.1"
     }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+    }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
