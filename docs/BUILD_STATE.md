@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.1 foundation implementation.
+Updated: 2026-12-16 — M0.4 stable SDK correction.
 
 | Milestone | Status |
 |---|---|
@@ -60,3 +60,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Second Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782631003 failed in setup-android v3: obsolete package 'tools' not found, sdkmanager exit 1. Updated to verified SHA of setup-android v4.0.4 (Node 24, modern SDK tooling) and explicit stable platform/build-tools packages. Android Gradle compilation and native tests were skipped in both failed runs. Check the next Android run for actual results.
 - Rechecked public free-plan docs: Vercel Hobby free for personal/non-commercial use (https://vercel.com/docs/plans/hobby); Supabase Free $0, 500 MB database, 1 GB file storage, inactivity pause (https://supabase.com/pricing); standard hosted GitHub runners for public repositories remain free (https://docs.github.com/en/billing/concepts/product-billing/github-actions). No external resources created, no billing enabled, no credentials requested. Account-specific quotas/settings not inspected.
 - Next: verify Android SDK setup and compilation; if green, record exact lint/test/assemble results. Generate reproducible npm lockfile and official Gradle wrapper, then complete updater trust/error handling and authorized release setup. Do not mark M0 complete yet.
+
+## M0.4 — stable Android SDK correction
+
+- Previous main commit 9d375b682a0d707b56a196c15bd2d02cd2784465d0df4648f42a5790df35ac48; Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782861636 failed at SDK installation: Failed to find package 'platforms;android-37'. No compilation occurred. Official platform notes and stable sdkmanager example document API 36 (https://developer.android.com/tools/releases/platforms, https://developer.android.com/tools/sdkmanager). AGP 9.4 uses Gradle 9.6.0 and build tools 36.0.0 (https://developer.android.com/build/releases/agp-9-4-0-release-notes). Selected API 36, AGP 9.4.0, Gradle 9.6.0, Kotlin 2.4.10; minimum API remains 29. Dependency resolution remains subject to CI.
+- Web CI temporary lock generation is successful; added a one-time main-push-only log output of the generated public dependency lockfile to retrieve it through the repository connector, which has no local network. No application/runtime data or credentials in that output. Disable Next telemetry. Remove the temporary output and require npm ci after committing the actual lock.
+- Next: inspect both runs, retrieve and commit lock, complete native compile and wrapper, then continue updater trust implementation. No owner input needed for these checks.

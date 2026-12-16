@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.4 — stable Android SDK correction
+
+- Switched Android compilation/target to stable API 36 and matching build tools after API 37 was unavailable in CI. Updated compatible AGP/Gradle/Kotlin pins; build pending.
+- Disabled Next telemetry and added temporary main-only public dependency lock capture to enable reproducible npm CI.
+
 ## M0.3 — verified Web build and Android setup repair (2026-12-16)
 
 - Verified Web CI dependency installation, all 14 shared tests, TypeScript checks and Next.js production build; second Web CI run also succeeded.
