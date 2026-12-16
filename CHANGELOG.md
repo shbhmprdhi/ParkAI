@@ -2,6 +2,8 @@
 
 ## M0.6 — Android dependency compatibility and signature primitive
 
+- Locked Web CI passed npm ci, 14 shared tests, TypeScript and production compilation. Official Gradle wrapper checksum verified in CI; latest Android compile remains pending.
+
 - Pinned a stable earlier Compose BOM and Activity line after API 37 metadata requirements prevented Android compilation with API 36.
 - Added native exact-byte ECDSA manifest signature verification primitive and seven tests; no trusted release key configured or download/install authorized.
 
