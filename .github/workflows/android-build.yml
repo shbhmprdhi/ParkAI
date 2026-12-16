@@ -27,6 +27,7 @@ jobs:
         with:
           gradle-version: '9.9.3'
           cache-disabled: true
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
       - run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
       - working-directory: android
         run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug

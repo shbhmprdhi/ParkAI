@@ -46,3 +46,10 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - No wrapper JAR or npm lockfile generated because dependency network is unavailable. CI uses pinned Gradle and temporary npm lock generation until the actual lockfile can be committed. No signed APK, deployment, account creation, secrets, or service charges. No user data or private references committed. M0 acceptance remains open.
 - Next concrete task: inspect CI results, fix compile issues, generate and commit official Gradle wrapper + checksum and npm lockfile, verify both builds, add Android updater preflight parity tests, shared token drift check, and owner-approved signed release/updater trust configuration. Then M1 Room-backed one-phone operations and isolated Web demo POS.
 - Reference: this M0.1 source commit in Git history; no release artifact exists at commit creation.
+
+## M0.2 — CI correction and native updater preflight (2026-12-16)
+
+- M0.1 commit: 08f2ce7df3799e43220e7dc5a12e21736d32b46fa64b9066035cf9058a38a605. Android CI run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782436412 failed before Gradle compilation: sdkmanager: command not found (exit 127). Added SHA-pinned Android SDK setup action to Android CI. No assumption that SDK 37 availability or compilation is verified yet.
+- Web CI run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782436255 completed the 14-case shared Node test step successfully; package installation/build was still running when this increment was prepared.
+- Added native typed-map update metadata preflight and 14 matching JUnit tests. No signed manifest parser, trusted keys or download/install path; native tests pending CI. Kotlin accepts only decoded Int/Long numbers at this boundary. Do not treat metadata-only as a trusted update.
+- Next: verify new Android CI, Web production build, lockfile and Gradle wrapper; add single shared fixture loader and signature verification once trust configuration is available. M0 remains open.

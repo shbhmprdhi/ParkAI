@@ -1,5 +1,11 @@
 # Changelog
 
+## M0.2 — CI correction and native updater preflight (2026-12-16)
+
+- Fixed missing Android SDK setup identified by the first CI run; native build verification pending.
+- Added native updater metadata preflight and 14 corresponding JUnit tests; installation remains disabled until trust verification is implemented.
+- First Web CI shared Node test step passed; production build result pending at commit creation.
+
 ## M0.1 — coordinated foundations (2026-12-16)
 
 - Added native Android All-in-one Compose shell and responsive Next.js owner console, with honest unconfigured states and functional navigation.
