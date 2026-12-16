@@ -1,5 +1,11 @@
 # Changelog
 
+## M0.12 — refined cross-platform design
+
+- Added original dark bento Web dashboard, responsive layout, parking schematic, line icon navigation, optional soft-blue light theme and truthful unavailable metrics.
+- Refined native Android cards, navigation and appearance settings; retained updater.
+- Corrected release workflow test task after signed build failed task selection; retry pending.
+
 ## M0.11 — signing configuration preflight
 
 - Added non-disclosing verification of required signing configuration and manifest signature challenge before release build. Initiated one-time owner-authorized beta bootstrap; publishing depends on passing checks.

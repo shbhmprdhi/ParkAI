@@ -12,7 +12,7 @@ concurrency:
 jobs:
   signed-build:
     if: >-
-      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == 'b460f541abe30b01ddceaadacf7afdfa407bae822d2e6566c855ce39d097274a' && github.event.head_commit.message == 'ci: retry signing bootstrap with valid YAML'))
+      github.repository == 'shbhmprdhi/ParkAI' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARKAI_AUTO_RELEASE == 'true' || (github.event_name == 'push' && github.event.before == '8a3ebeb4be7292065a25d64a8b66e2a7d14918f16bde2e9287d3928b1c3b0ce3' && github.event.head_commit.message == 'feat: refine cross-platform UI and repair signed beta build'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release
@@ -81,7 +81,7 @@ jobs:
       - working-directory: android
         run: |
           echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
-          ./gradlew --no-daemon :app:lintRelease :app:testReleaseUnitTest :app:assembleRelease
+          ./gradlew --no-daemon :app:lintRelease :app:testDebugUnitTest :app:assembleRelease
       - name: Sign APK and authenticated update envelope
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

@@ -20,3 +20,7 @@ Use the master plan's visual section as the design brief. Reference pictures con
 ## Platform design priorities (v2.1)
 
 Design native All-in-one Android for quick field work on one phone, with optional dedicated roles. Give the web console equal product/design priority and richer owner administration: laptop/desktop navigation, functional operations and POS, access/device controls, searchable evidence with detail/preview, Data Vault and file/archive management, confirmations for destructive actions and truthful sync/command status. Use shared visual tokens and original adaptive layouts, not a stretched mobile app or generic read-only dashboard.
+
+## Additional owner references (2026-12-16)
+
+Owner supplied dark medical analytics dashboards and soft-blue mobile health dashboard screenshots, plus https://dribbble.com/search/dashboard. Use only visual principles: near-black dotted canvas, bento-style rounded modules, large restrained metric typography, thin line icons, compact pill controls, quiet semantic accents, soft blue light theme, touch-friendly cards and bottom navigation. Translate medical visual focal points into original parking lane/site illustrations; no fabricated occupancy, medical graphics, third-party assets, fonts or branding. Dark-first blue remains default. Light theme optional. Keep Web richer than Android, with responsive layouts and truthful empty states. No reference images committed.

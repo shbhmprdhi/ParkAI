@@ -4,80 +4,159 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
-private val palette = darkColorScheme(
-    background = Color(0xFF0B1220), surface = Color(0xFF152238),
-    primary = Color(0xFF78A9FF), onBackground = Color(0xFFF1F5FF),
-    onSurface = Color(0xFFF1F5FF), onSurfaceVariant = Color(0xFFA7B7CE),
-    outline = Color(0xFF354761), onPrimary = Color(0xFF0B1220)
+private val darkPalette = darkColorScheme(
+    background = Color(0xFF0B1018), surface = Color(0xFF171F2B),
+    primary = Color(0xFF91B9FF), onBackground = Color(0xFFF1F5FF),
+    onSurface = Color(0xFFF1F5FF), onSurfaceVariant = Color(0xFFA8B7CA),
+    outline = Color(0xFF303C4D), onPrimary = Color(0xFF0B1018),
+    secondaryContainer = Color(0xFF202B3B), onSecondaryContainer = Color(0xFF91B9FF)
 )
-
+private val lightPalette = lightColorScheme(
+    background = Color(0xFFE1EAF0), surface = Color(0xFFF7FAFC),
+    primary = Color(0xFF2456A6), onBackground = Color(0xFF152435),
+    onSurface = Color(0xFF152435), onSurfaceVariant = Color(0xFF465C70),
+    outline = Color(0xFFB5C7D5), onPrimary = Color.White,
+    secondaryContainer = Color(0xFFD3E0EA), onSecondaryContainer = Color(0xFF2456A6)
+)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { MaterialTheme(colorScheme = palette) { ParkAiShell() } }
+        setContent {
+            var light by rememberSaveable { mutableStateOf(false) }
+            MaterialTheme(colorScheme = if (light) lightPalette else darkPalette) {
+                ParkAiShell(light) { light = it }
+            }
+        }
     }
 }
 
 @Composable
-private fun ParkAiShell() {
+private fun NavGlyph(name: String) {
+    val color = LocalContentColor.current
+    Canvas(Modifier.size(23.dp)) {
+        val u = size.width / 24f
+        fun line(x: Int, y: Int, x2: Int, y2: Int) =
+            drawLine(color, Offset(x*u,y*u), Offset(x2*u,y2*u), 1.8f*u)
+        fun rect(x:Int,y:Int,w:Int,h:Int) =
+            drawRect(color,Offset(x*u,y*u),Size(w*u,h*u),style=Stroke(1.6f*u))
+        when(name) {
+            "Home" -> { rect(3,3,7,7); rect(14,3,7,7); rect(3,14,7,7); rect(14,14,7,7) }
+            "Operations" -> { line(3,7,21,7); line(15,2,21,7); line(21,7,15,12); line(21,17,3,17); line(9,12,3,17); line(3,17,9,22) }
+            "Review" -> { rect(3,6,18,15); line(7,6,9,3); line(9,3,15,3); line(15,3,17,6); drawCircle(color,4*u,Offset(12*u,13*u),style=Stroke(1.6f*u)) }
+            else -> { line(3,6,21,6); line(3,12,21,12); line(3,18,21,18); line(8,3,8,9); line(16,9,16,15); line(10,15,10,21) }
+        }
+    }
+}
+
+@Composable
+private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
     val (updateStatus, openUpdate) = rememberUpdatePanel()
     var screen by rememberSaveable { mutableStateOf("Home") }
     val screens = listOf("Home", "Operations", "Review", "Settings")
     Scaffold(bottomBar = {
-        NavigationBar {
-            screens.forEach { name ->
-                NavigationBarItem(selected = screen == name,
-                    onClick = { screen = name },
-                    icon = { Text(name.take(1)) }, label = { Text(name) })
+        Surface(color = MaterialTheme.colorScheme.background) {
+            NavigationBar(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                containerColor = MaterialTheme.colorScheme.surface) {
+                screens.forEach { name ->
+                    NavigationBarItem(selected = screen == name, onClick = { screen = name },
+                        icon = { NavGlyph(name) }, label = { Text(name, fontSize = 11.sp) })
+                }
             }
         }
     }) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("ParkAI", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-            Text("All-in-one · Offline foundation", style = MaterialTheme.typography.labelLarge)
-            Text(screen, style = MaterialTheme.typography.headlineLarge)
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("PARKAI", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text("All-in-one", style = MaterialTheme.typography.titleMedium)
+                }
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text("Local preview", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
+            Text(if (screen == "Home") "Your parking\nworkspace" else screen, style = MaterialTheme.typography.headlineLarge)
             when (screen) {
                 "Home" -> {
-                    InfoCard("Your parking workspace", "No operational database configured. Occupancy and earnings are unavailable, not zero.")
-                    Button(onClick = { screen = "Operations" }, modifier = Modifier.fillMaxWidth()) { Text("Open operations") }
-                    OutlinedButton(onClick = { screen = "Settings" }, modifier = Modifier.fillMaxWidth()) { Text("Device & updates") }
+                    InfoCard("Parking overview", "Operational database not configured.") {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                            Text("—", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(10.dp))
+                            Text("Active vehicles", Modifier.padding(bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("Occupancy is unavailable, not zero.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MetricCard("Today's entries", Modifier.weight(1f))
+                        MetricCard("Revenue · INR", Modifier.weight(1f))
+                    }
+                    Button(onClick = { screen = "Operations" }, modifier = Modifier.fillMaxWidth().heightIn(min=54.dp),
+                        shape = RoundedCornerShape(18.dp)) { Text("Open operations  →") }
+                    InfoCard("Device & updates", updateStatus) {
+                        TextButton(onClick = { screen = "Settings" }) { Text("Open settings →") }
+                    }
                 }
                 "Operations" -> {
-                    InfoCard("Entry & exit", "Manual sessions, camera scanning, POS and tickets will be enabled after local storage and business rules are implemented.")
+                    InfoCard("Entry & exit", "Manual sessions, camera scanning, POS and tickets require the local parking engine.")
                     InfoCard("Standalone first", "No account or network is required to open this foundation.")
                 }
                 "Review" -> InfoCard("Evidence & review", "No evidence store or AI model configured. Recognition is not running.")
                 "Settings" -> {
+                    InfoCard("Appearance", if (light) "Soft blue · Light" else "Deep blue · Dark") {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Light theme")
+                            Switch(checked = light, onCheckedChange = changeTheme)
+                        }
+                    }
                     InfoCard("Device role", "All-in-one (default). Role configuration is not yet implemented.")
-                    InfoCard("App updates", BuildConfig.VERSION_NAME + " · " + updateStatus)
-                    OutlinedButton(onClick = openUpdate, enabled = BuildConfig.UPDATE_PUBLIC_KEY.isNotBlank() && !BuildConfig.DEBUG,
-                        modifier = Modifier.fillMaxWidth()) { Text("Check for updates") }
+                    InfoCard("App updates", BuildConfig.VERSION_NAME + " · " + updateStatus) {
+                        OutlinedButton(onClick = openUpdate, enabled = BuildConfig.UPDATE_PUBLIC_KEY.isNotBlank() && !BuildConfig.DEBUG,
+                            modifier = Modifier.fillMaxWidth()) { Text("Check for updates") }
+                    }
                     InfoCard("Connectivity", "Cloud not configured. No sync or remote commands are enabled.")
                 }
             }
         }
     }
 }
-
 @Composable
-private fun InfoCard(title: String, detail: String) {
+private fun MetricCard(title: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("—", style = MaterialTheme.typography.headlineLarge)
+            Text("Unavailable", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+@Composable
+private fun InfoCard(title: String, detail: String, content: @Composable ColumnScope.() -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()) {
+        shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge)
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            content()
         }
     }
 }

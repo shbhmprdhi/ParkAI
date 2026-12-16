@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.11 signing configuration preflight.
+Updated: 2026-12-16 — M0.12 cross-platform visual refinement.
 
 | Milestone | Status |
 |---|---|
@@ -124,3 +124,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Initial bootstrap run https://github.com/shbhmprdhi/ParkAI/actions/runs/49795476056 failed workflow parsing before any jobs (plain YAML condition contained colon-space). Changed condition to a folded scalar and bound the retry to previous SHA b460f541abe30b01ddceaadacf7afdfa407bae822d2e6566c855ce39d097274a; no secrets accessed in failed run.
 
 - Bootstrap retry https://github.com/shbhmprdhi/ParkAI/actions/runs/49795556287 (release run 3) passed the non-disclosing signing preflight: all six settings accessible, PKCS12 opened with configured alias/password, manifest P-256 public key matches private key, challenge signature verified. No secret values retrieved. Signed beta compilation/publishing still in progress at checkpoint; do not claim release until successful. Auto-release remains opt-in; install first beta and test subsequent update before enabling it.
+
+## M0.12 — reference-led UI refinement and signed beta correction
+
+- Owner supplied additional dark analytical dashboard and soft-blue mobile UI references and Dribbble dashboard search. Updated canonical visual brief, kept private images out of public repo. Implemented original responsive Web bento dashboard, icon navigation, parking lane schematic explicitly labeled illustrative, truthful unavailable metrics, connection shortcuts, theme toggle; Android rounded cards, line icons, touch-first navigation, optional light palette. Shared tokens updated. No live records, fabricated charts or unimplemented operation claims. Theme selection is session/activity state only. No new dependencies.
+- Signed beta run https://github.com/shbhmprdhi/ParkAI/actions/runs/49795556287 passed signing preflight but failed Gradle task selection: :app:testReleaseUnitTest does not exist. Changed to known passing :app:testDebugUnitTest alongside lintRelease and assembleRelease; one-time retry constrained to previous main SHA 8a3ebeb4be7292065a25d64a8b66e2a7d14918f16bde2e9287d3928b1c3b0ce3 and exact commit message. No change to keys. New CI/publish pending; verify before claiming APK release.
+- Next: verify Android/Web CI, Vercel deployment and signed release, test on owner phone, then M1. No paid services added.
