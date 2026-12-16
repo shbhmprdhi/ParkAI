@@ -1,5 +1,9 @@
 # Changelog
 
+## M1.3 — Android offline parking core
+
+- Added Room-backed manual session records, separate demo/actual workspaces, entry/fee/settlement/exit, local counts and searchable history. Nine native lifecycle tests added; build and device acceptance pending.
+
 ## M0.15 — first public signed Android beta
 
 - Signed alpha.6 APK and authenticated update envelope successfully published to GitHub Releases. Direct APK download available; real-device installation and in-place update testing pending.

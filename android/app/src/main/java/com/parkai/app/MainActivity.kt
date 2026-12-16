@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
 
 private val darkPalette = darkColorScheme(
     background = Color(0xFF0B1018), surface = Color(0xFF171F2B),
@@ -70,7 +72,17 @@ private fun NavGlyph(name: String) {
 private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
     val (updateStatus, openUpdate) = rememberUpdatePanel()
     var screen by rememberSaveable { mutableStateOf("Home") }
+    var test by rememberSaveable { mutableStateOf(true) }
+    var confirmActual by remember { mutableStateOf(false) }
+    var summary by remember { mutableStateOf<LocalSummary?>(null) }
+    val context = LocalContext.current
+    LaunchedEffect(test, screen) {
+        summary = null
+        try { summary = LocalParking.get(context).snapshot(test,"",0).summary }
+        catch (e: CancellationException) { throw e } catch (_: Exception) { }
+    }
     val screens = listOf("Home", "Operations", "Review", "Settings")
+    if(confirmActual) AlertDialog(onDismissRequest={confirmActual=false},title={Text("Use actual local records?")},text={Text("This is an early beta. Data remains on this phone; backup and sync are not implemented. Test with demo first.")},confirmButton={TextButton(onClick={test=false;confirmActual=false}){Text("Switch to actual")}},dismissButton={TextButton(onClick={confirmActual=false}){Text("Cancel")}})
     Scaffold(bottomBar = {
         Surface(color = MaterialTheme.colorScheme.background) {
             NavigationBar(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -90,24 +102,24 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
                     Text("All-in-one", style = MaterialTheme.typography.titleMedium)
                 }
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text("Local preview", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium,
+                    Text(if(test) "Local demo" else "Local actual", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
             Text(if (screen == "Home") "Your parking\nworkspace" else screen, style = MaterialTheme.typography.headlineLarge)
             when (screen) {
                 "Home" -> {
-                    InfoCard("Parking overview", "Operational database not configured.") {
+                    InfoCard("Parking overview", if(test) "Synthetic local demo · No cloud sync" else "Actual local workspace · No cloud sync") {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                            Text("—", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(summary?.open?.toString() ?: "—", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(10.dp))
                             Text("Active vehicles", Modifier.padding(bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text("Occupancy is unavailable, not zero.", style = MaterialTheme.typography.bodySmall)
+                        Text(summary?.let { "${it.pending} awaiting confirmed exit · Capacity not configured" } ?: "Local database unavailable.", style = MaterialTheme.typography.bodySmall)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MetricCard("Today's entries", Modifier.weight(1f))
-                        MetricCard("Revenue · INR", Modifier.weight(1f))
+                        MetricCard("Today’s entries · IST", Modifier.weight(1f), summary?.entries?.toString())
+                        MetricCard("Cash today · INR", Modifier.weight(1f), summary?.cash?.let(::rupees))
                     }
                     Button(onClick = { screen = "Operations" }, modifier = Modifier.fillMaxWidth().heightIn(min=54.dp),
                         shape = RoundedCornerShape(18.dp)) { Text("Open operations  →") }
@@ -116,8 +128,7 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
                     }
                 }
                 "Operations" -> {
-                    InfoCard("Entry & exit", "Manual sessions, camera scanning, POS and tickets require the local parking engine.")
-                    InfoCard("Standalone first", "No account or network is required to open this foundation.")
+                    key(test) { LocalParkingPanel(test) { summary = it } }
                 }
                 "Review" -> InfoCard("Evidence & review", "No evidence store or AI model configured. Recognition is not running.")
                 "Settings" -> {
@@ -126,6 +137,9 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
                             Text("Light theme")
                             Switch(checked = light, onCheckedChange = changeTheme)
                         }
+                    }
+                    InfoCard("Workspace", if(test) "Demo workspace · separate synthetic records" else "Actual workspace · private records on this phone") {
+                        OutlinedButton(onClick = { if(test) confirmActual = true else test = true }) { Text(if(test) "Switch to actual workspace" else "Switch to demo workspace") }
                     }
                     InfoCard("Device role", "All-in-one (default). Role configuration is not yet implemented.")
                     InfoCard("App updates", BuildConfig.VERSION_NAME + " · " + updateStatus) {
@@ -139,18 +153,18 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
     }
 }
 @Composable
-private fun MetricCard(title: String, modifier: Modifier = Modifier) {
+private fun MetricCard(title: String, modifier: Modifier = Modifier, value: String? = null) {
     Card(modifier = modifier, shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("—", style = MaterialTheme.typography.headlineLarge)
-            Text("Unavailable", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value ?: "—", style = MaterialTheme.typography.headlineLarge)
+            Text(if(value==null) "Unavailable" else "Local records", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 @Composable
-private fun InfoCard(title: String, detail: String, content: @Composable ColumnScope.() -> Unit = {}) {
+internal fun InfoCard(title: String, detail: String, content: @Composable ColumnScope.() -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -16,6 +16,7 @@ android {
         targetSdk = 36
         versionCode = releaseCode
         versionName = releaseName
+        javaCompileOptions { annotationProcessorOptions { arguments["room.schemaLocation"] = "$projectDir/schemas" } }
         buildConfigField("String", "UPDATE_PUBLIC_KEY", "\"$updateKey\"")
     }
     buildTypes {
@@ -35,6 +36,8 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
     testImplementation(libs.junit)
 }
 
