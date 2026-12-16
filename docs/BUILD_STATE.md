@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.12 cross-platform visual refinement.
+Updated: 2026-12-16 — M0.13 / M1.1 shared fees and demo POS.
 
 | Milestone | Status |
 |---|---|
@@ -136,3 +136,7 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Redesigned Web CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49798288090 passed. Vercel deployment dpl_7sMh5fQtcZefcbpm59iyaFhkAay6 READY, https://parkai-tau.vercel.app, source 01709d286ed6d453856fcf4d18448cb257397d00e491e3a0102affb480725826. Android release run https://github.com/shbhmprdhi/ParkAI/actions/runs/49798288108 passed signing configuration but failed Gradle dependency resolution (many previously available Maven artifacts not found). Requested retry of same failed job; no signed APK yet verified. M0 remains open for signed beta and device acceptance.
 - Started unblocked M1 business rules while release CI retries. Added integer-paise free/started-hour tariff in Kotlin and TypeScript and one shared TSV of 17 boundary cases. JavaScript reference implementation passed all 17 in execution environment; committed Node and JUnit tests pending actual CI. Grace is full waiver up to threshold, full elapsed billed after; max bounds documented. Web Operations now contains explicitly isolated in-memory synthetic POS with entry, duplicate guard, fee quotation, separate settlement and passage, history and ticket UUID; no actual data, QR, persistence or network. Android Room and UI integration next; do not mark M1 accepted. New CI pending.
 - Owner asked whether Supabase setup required: M2 only; no resources provisioned, no credentials requested. Supabase Free official billing currently lists 500 MB DB, 1 GB storage; low-activity projects may pause after a week. Use one Free project with RLS and owner GitHub OAuth later, no paid services. Next: verify CI/release, Room manual sessions/ticket persistence, QR, parity and device testing; prepare cloud schema only after core.
+
+### M1.1 verification checkpoint
+
+- Source e9035ab2636ae014174ff348be404704e810a7cf88fa467427892d70b769f179. Web CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49799062174 completed successfully, including 14 updater cases, 17 shared tariff fixtures, locked install, TypeScript and Next.js build. Vercel production deployment dpl_49aeg3CxWESfZpiB9c23CYkZpx8U reports READY at https://parkai-tau.vercel.app; Web Operations demo is deployed, browser interaction not independently tested. Prior redesigned Android debug CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49798288089 completed successfully. Latest native fee CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49799062083 and signed release retry https://github.com/shbhmprdhi/ParkAI/actions/runs/49798288108 attempt 2 still compiling at checkpoint; no first signed APK or native parity pass claimed yet.
