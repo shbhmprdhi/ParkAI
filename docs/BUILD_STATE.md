@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.4 stable SDK correction.
+Updated: 2026-12-16 — M0.5 reproducible tooling.
 
 | Milestone | Status |
 |---|---|
@@ -66,3 +66,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Previous main commit 9d375b682a0d707b56a196c15bd2d02cd2784465d0df4648f42a5790df35ac48; Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782861636 failed at SDK installation: Failed to find package 'platforms;android-37'. No compilation occurred. Official platform notes and stable sdkmanager example document API 36 (https://developer.android.com/tools/releases/platforms, https://developer.android.com/tools/sdkmanager). AGP 9.4 uses Gradle 9.6.0 and build tools 36.0.0 (https://developer.android.com/build/releases/agp-9-4-0-release-notes). Selected API 36, AGP 9.4.0, Gradle 9.6.0, Kotlin 2.4.10; minimum API remains 29. Dependency resolution remains subject to CI.
 - Web CI temporary lock generation is successful; added a one-time main-push-only log output of the generated public dependency lockfile to retrieve it through the repository connector, which has no local network. No application/runtime data or credentials in that output. Disable Next telemetry. Remove the temporary output and require npm ci after committing the actual lock.
 - Next: inspect both runs, retrieve and commit lock, complete native compile and wrapper, then continue updater trust implementation. No owner input needed for these checks.
+
+## M0.5 — reproducible tooling
+
+- M0.4 source commit c704b8ac251eae375f7c92d4658788d32cf8cb54cb373bf73a1e87cbba5b7ac3. Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785075828 passed the test and production build step; captured actual npm lock v3 (73 entries including root and optional platforms), checked direct pins, integrity fields and npm registry URLs, committed it. Removed temporary public lock log and fallback generation; npm ci is mandatory. Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49785075796 successfully installed API 36; Gradle step in progress when checked.
+- Added Gradle wrapper scripts and JAR from official gradle/gradle v9.6.0 tag. Replaced upstream bootstrap RC URL with stable 9.6.0 distribution and official SHA-256 from https://gradle.org/release-checksums/. CI validates JAR against official checksum before execution, and uses ./gradlew. Actual wrapper validation/build pending. Upstream scripts/JAR retain upstream Apache license notices.
+- Next: verify Android compile, wrapper, locked Web build, then implement signature primitive and trusted updater. No owner input required yet.

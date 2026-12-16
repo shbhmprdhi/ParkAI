@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.5 — reproducible tooling
+
+- Committed CI-generated npm lockfile and switched to mandatory npm ci.
+- Added official Gradle wrapper and pinned distribution/JAR integrity checks.
+
 ## M0.4 — stable Android SDK correction
 
 - Switched Android compilation/target to stable API 36 and matching build tools after API 37 was unavailable in CI. Updated compatible AGP/Gradle/Kotlin pins; build pending.

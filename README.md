@@ -19,6 +19,6 @@ GitHub is the canonical implementation history. Update BUILD_STATE.md after each
 
 ## Local foundation development
 
-- Android: JDK 17, Gradle 9.6.0, Android SDK 36/build-tools 36.0.0. From android/ run gradle :app:lintDebug :app:testDebugUnitTest :app:assembleDebug. Official wrapper pending generation. Open android/ in compatible Android Studio.
-- Web: Node 22.16.0, npm. From web/ run npm install (lockfile generation pending), npm run dev, npm run typecheck and npm run build. No cloud credentials needed for the unconfigured shell. Vercel root will be web/; deployment not authorized or performed.
+- Android: JDK 17, Gradle 9.6.0, Android SDK 36/build-tools 36.0.0. From android/ run ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug (Windows: gradlew.bat). Wrapper checks pending CI. Open android/ in compatible Android Studio.
+- Web: Node 22.16.0, npm. From web/ run npm ci, npm run dev, npm run typecheck and npm run build. No cloud credentials needed for the unconfigured shell. Vercel root will be web/; deployment not authorized or performed.
 - Shared preflight tests: node --test shared/contracts/update-metadata.test.mjs from repository root.
