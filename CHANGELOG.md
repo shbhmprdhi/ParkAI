@@ -1,5 +1,10 @@
 # Changelog
 
+## M2.0 — cloud database groundwork (not deployed)
+
+- Added owner-only PostgreSQL migration, RLS, transactional entry/settlement/exit RPCs and disposable DB authorization tests. Live Supabase setup and auth integration pending.
+- QR fixture tests passed; Web package integrity mismatch under investigation. No integrity bypass.
+
 ## M1.6 — QR parking tickets
 
 - Added real locally generated parking QR codes on Android and Web, versioned opaque payload with demo/actual isolation, manual/scanner-text lookup and shared parser fixtures. No payment QR, no camera scanner yet. Build checks pending.

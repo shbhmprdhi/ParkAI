@@ -1,0 +1,36 @@
+name: Database checks
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/database-tests.yml']
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/database-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: parkai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGPASSWORD: synthetic-ci-only
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Apply migration to disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          psql -h localhost -U postgres -d parkai_test -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap.sql
+          psql -h localhost -U postgres -d parkai_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612160001_parking_core.sql
+          psql -h localhost -U postgres -d parkai_test -v ON_ERROR_STOP=1 -f supabase/tests/parking_core.sql
