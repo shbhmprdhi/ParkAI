@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.3 — verified Web build and Android setup repair (2026-12-16)
+
+- Verified Web CI dependency installation, all 14 shared tests, TypeScript checks and Next.js production build; second Web CI run also succeeded.
+- Updated Android SDK setup action to pinned v4.0.4 and explicit stable packages after the old action tried to install a removed SDK package. Android compilation and native tests remain unverified.
+
 ## M0.2 — CI correction and native updater preflight (2026-12-16)
 
 - Fixed missing Android SDK setup identified by the first CI run; native build verification pending.

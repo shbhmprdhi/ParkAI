@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Personal/family smart parking with two first-class products: a standalone native Android application (All-in-one on one phone by default) and the primary owner command, desktop POS, access, administration and file/data-control web console on Vercel. Both are developed together; extra devices and hardware are optional. M0.1 native Android and Web foundation source is present. Full builds and deployments are not yet verified; see BUILD_STATE.md.
+Personal/family smart parking with two first-class products: a standalone native Android application (All-in-one on one phone by default) and the primary owner command, desktop POS, access, administration and file/data-control web console on Vercel. Both are developed together; extra devices and hardware are optional. M0.1 native Android and Web foundation source is present. Web CI production build verified; Android build and deployments are not yet verified. See BUILD_STATE.md.
 
 Start with [AGENTS.md](AGENTS.md), [master plan](docs/PARKAI_MASTER_PLAN.md), [build state](docs/BUILD_STATE.md), [Data Vault](docs/DATA_VAULT.md), [security and CI](docs/SECURITY_AND_CI.md), and [visual brief](docs/VISUAL_REFERENCES.md). The ready-to-use coding prompt is [START_BUILD.md](docs/START_BUILD.md).
 

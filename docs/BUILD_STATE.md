@@ -7,7 +7,7 @@ Updated: 2026-12-16 — M0.1 foundation implementation.
 | Milestone | Status |
 |---|---|
 | Product and architecture planning | Canonical handoff committed |
-| M0 Android AND Web foundation, CI and updater contract | In progress (M0.1 source; builds not verified) |
+| M0 Android AND Web foundation, CI and updater contract | In progress (Web CI passed; Android pending) |
 | M1 one-phone offline parking and web demo operations | Not started |
 | M2 connected owner console, desktop POS, auth/access | Not started |
 | M3 async sync and remote configuration | Not started |
@@ -53,3 +53,10 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Web CI run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782436255 completed the 14-case shared Node test step successfully; package installation/build was still running when this increment was prepared.
 - Added native typed-map update metadata preflight and 14 matching JUnit tests. No signed manifest parser, trusted keys or download/install path; native tests pending CI. Kotlin accepts only decoded Int/Long numbers at this boundary. Do not treat metadata-only as a trusted update.
 - Next: verify new Android CI, Web production build, lockfile and Gradle wrapper; add single shared fixture loader and signature verification once trust configuration is available. M0 remains open.
+
+## M0.3 — verified Web build and Android SDK setup repair (2026-12-16)
+
+- M0.2 commit: 01b9d775eab775a8608089c2bb802e7dcdcc075d28f64867e57caaa463416f98. Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782436255 completed successfully: 14 tests passed, 0 failed; npm temporary lock generation and npm ci succeeded (36 packages installed, audit reported 0 vulnerabilities at execution time); npm run typecheck and npm run build succeeded; Next.js 16.5.2 compiled and generated 3 static pages. Second Web run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782631030 also succeeded. No browser/hardware acceptance or deployment verified.
+- Second Android run https://github.com/shbhmprdhi/ParkAI/actions/runs/49782631003 failed in setup-android v3: obsolete package 'tools' not found, sdkmanager exit 1. Updated to verified SHA of setup-android v4.0.4 (Node 24, modern SDK tooling) and explicit stable platform/build-tools packages. Android Gradle compilation and native tests were skipped in both failed runs. Check the next Android run for actual results.
+- Rechecked public free-plan docs: Vercel Hobby free for personal/non-commercial use (https://vercel.com/docs/plans/hobby); Supabase Free $0, 500 MB database, 1 GB file storage, inactivity pause (https://supabase.com/pricing); standard hosted GitHub runners for public repositories remain free (https://docs.github.com/en/billing/concepts/product-billing/github-actions). No external resources created, no billing enabled, no credentials requested. Account-specific quotas/settings not inspected.
+- Next: verify Android SDK setup and compilation; if green, record exact lint/test/assemble results. Generate reproducible npm lockfile and official Gradle wrapper, then complete updater trust/error handling and authorized release setup. Do not mark M0 complete yet.
