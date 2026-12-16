@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ParkAiShell() {
+    val (updateStatus, openUpdate) = rememberUpdatePanel()
     var screen by rememberSaveable { mutableStateOf("Home") }
     val screens = listOf("Home", "Operations", "Review", "Settings")
     Scaffold(bottomBar = {
@@ -60,7 +61,9 @@ private fun ParkAiShell() {
                 "Review" -> InfoCard("Evidence & review", "No evidence store or AI model configured. Recognition is not running.")
                 "Settings" -> {
                     InfoCard("Device role", "All-in-one (default). Role configuration is not yet implemented.")
-                    InfoCard("App updates", "0.1.0-alpha.1 · No trusted release channel configured. Downloads and installation are disabled.")
+                    InfoCard("App updates", BuildConfig.VERSION_NAME + " · " + updateStatus)
+                    OutlinedButton(onClick = openUpdate, enabled = BuildConfig.UPDATE_PUBLIC_KEY.isNotBlank() && !BuildConfig.DEBUG,
+                        modifier = Modifier.fillMaxWidth()) { Text("Check for updates") }
                     InfoCard("Connectivity", "Cloud not configured. No sync or remote commands are enabled.")
                 }
             }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "metadata",
+    "notes"
+  ],
+  "properties": {
+    "metadata": {
+      "$ref": "update-manifest-v1.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    }
+  }
+}

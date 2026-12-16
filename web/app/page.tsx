@@ -10,7 +10,7 @@ const sections = {
   Devices: ["Device administration", "Pairing & configuration", "No paired devices or remote command capability. Device provisioning is disabled."],
   Access: ["Owner access", "Authorization", "GitHub owner authentication is not configured. This public shell grants no operational permissions."],
   "Data Vault": ["Data Vault", "Files & archives", "No backup or private storage configured. Preview, delete and restore are disabled."],
-  Settings: ["Settings", "Workspace configuration", "Tariffs, locations and retention policies will require authenticated owner access."],
+  Settings: ["Settings", "Workspace configuration", "Tariffs, locations and retention policies will require authenticated owner access. Android updates use a signed beta channel; this console cannot authorize device installation."],
 } as const;
 type Section = keyof typeof sections;
 const names = Object.keys(sections) as Section[];
@@ -29,6 +29,7 @@ export default function Console() {
       <div className="notice" role="status">Foundation preview — no live data, authentication or remote actions.</div>
       {section === "Overview" && <div className="metrics">{["Active parking", "Today’s entries", "Revenue", "Needs review"].map(metric => <article key={metric}><p>{metric}</p><strong>—</strong><small>Not configured</small></article>)}</div>}
       <section className="panel"><div className="eyebrow">WORKSPACE</div><h2>{label}</h2><p>{detail}</p>
+        {section === "Settings" && <p><a style={{color: "var(--primary)"}} href="https://github.com/shbhmprdhi/ParkAI/releases">Android releases on GitHub</a> · No device installation status available before pairing.</p>}
         {section === "Overview" && <div className="actions"><button onClick={() => setSection("Operations")}>Open operations</button><button onClick={() => setSection("Data Vault")}>Open Data Vault</button></div>}
       </section>
       <footer>Android All-in-one operates independently when the local parking engine is implemented. No cloud connection is required for this preview.</footer>

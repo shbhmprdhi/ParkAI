@@ -2,7 +2,7 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M0.7 Android build verified; debug artifact pipeline.
+Updated: 2026-12-16 — M0.8 in-app updater implementation.
 
 | Milestone | Status |
 |---|---|
@@ -91,3 +91,9 @@ Next: complete M0 build verification and reproducible dependency locking before 
 - Owner requested an installable APK and Vercel deployment. Added main-only debug APK upload (seven-day retention), Android apksigner verification and SHA-256 checksum, isolated debug package com.parkai.app.debug and ParkAI Preview label. Debug signing is not production signing; clean hosted runner keys may change, requiring uninstall for another preview. Do not use for actual parking data. No production release or signing key configured. New artifact CI pending at commit creation.
 - Vercel access check returned HTTP 403 for scope shxbhm; existing connection needs owner team-access authorization. No project/deployment created; verify Hobby scope before creation, set root web/ and include shared source outside root. Owner requested deployment, but access consent is required. Supabase remains unconfigured.
 - Next: verify artifact upload and provide install instructions; verify Vercel access/plan and deploy foundation without real data; complete M0 acceptance and start M1.
+
+## M0.8 — in-app updater and signed beta contract
+
+- Previous CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49786556675 passed lint, native tests, assemble, apksigner and upload. Debug preview artifact https://github.com/shbhmprdhi/ParkAI/actions/runs/49786556675/artifacts/16993856180 (expires 2026-12-23); debug ID cannot update to production ID. Owner requested in-app updates with a bottom sheet, signed changelog, size, metered warning, skip/later, progress and Android installer. Reference kept private, original ParkAI UI.
+- Implemented automatic launch/manual check for pinned-key beta builds, signed envelope, verified download with cancellation, package/cert/version checks and OS installation handoff. No downloader in untrusted/debug builds. Actual APK upgrade, restart and data retention require physical testing. Retry starts from zero; no background/resumable worker yet. Web settings links to releases without claiming device state. New CI pending; no signed release or configured key yet.
+- Next: add owner-controlled release signing workflow and bootstrap instructions, verify native/Web build, configure key pair and release environment with owner, install first beta once. Vercel authorization previously outstanding; no deploy claimed.

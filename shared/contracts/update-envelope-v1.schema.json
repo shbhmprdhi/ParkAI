@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Signed ParkAI channel envelope (verify exact decoded payload bytes first)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "payload",
+    "signature"
+  ],
+  "properties": {
+    "payload": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "maxLength": 87384
+    },
+    "signature": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "maxLength": 108
+    }
+  }
+}

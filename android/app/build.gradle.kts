@@ -2,6 +2,11 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+val releaseCode = providers.environmentVariable("PARKAI_VERSION_CODE").orElse("1").get().toInt()
+val releaseName = providers.environmentVariable("PARKAI_VERSION_NAME").orElse("0.1.0-alpha.1").get()
+val updateKey = providers.environmentVariable("PARKAI_UPDATE_PUBLIC_KEY").orElse("").get()
+require(updateKey.matches(Regex("[A-Za-z0-9+/=]*")))
+require(releaseName.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?")))
 android {
     namespace = "com.parkai.app"
     compileSdk = 36
@@ -9,8 +14,9 @@ android {
         applicationId = "com.parkai.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-alpha.1"
+        versionCode = releaseCode
+        versionName = releaseName
+        buildConfigField("String", "UPDATE_PUBLIC_KEY", "\"$updateKey\"")
     }
     buildTypes {
         debug {
@@ -18,7 +24,7 @@ android {
             versionNameSuffix = "-debug"
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -1,5 +1,10 @@
 # Changelog
 
+## M0.8 — native in-app updater
+
+- Verified previous debug APK artifact and added signed beta update envelope, launch/manual checks, original update sheet, progress/cancellation, APK integrity/identity verification and OS installer handoff. Release key setup and device validation pending.
+- Added Android release link and explicit unavailable device update status to Web settings.
+
 ## M0.7 — verified Android build and preview artifact pipeline
 
 - Android lint, unit tests and debug APK assembly passed in GitHub Actions; Web production build also passed.
