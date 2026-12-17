@@ -149,3 +149,4 @@
 ## Unreleased · 2026-12-17
 
 - Android can scan a ticket locally, configure occupancy limits and resolve blank plates with revision checks. Added a non-destructive v1 SQLite upgrade and reopen test.
+- Same-repository PR builds now package the isolated, debug-signed app for testing.
