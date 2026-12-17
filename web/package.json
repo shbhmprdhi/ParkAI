@@ -13,15 +13,17 @@
     "test": "node --experimental-strip-types --test ../shared/contracts/update-metadata.test.mjs ../shared/parking/rules.test.mjs lib/demo-sessions.test.mjs lib/demo-reports.test.mjs lib/demo-vault.test.mjs ../shared/parking/ticket.test.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "jsqr": "1.4.0",
     "next": "16.5.2",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "qrcode-generator": "2.0.4"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
     "@types/node": "22.15.3",
     "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2"
+    "@types/react-dom": "19.2.2",
+    "typescript": "5.9.3"
   }
 }

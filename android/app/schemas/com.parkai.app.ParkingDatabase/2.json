@@ -1,0 +1,143 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "a991b44f362868ffbc85f5d40f0f47a9",
+    "entities": [
+      {
+        "tableName": "local_sessions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `workspace` TEXT NOT NULL, `plate` TEXT NOT NULL, `openKey` TEXT, `entryMs` INTEGER NOT NULL, `ratePaise` INTEGER NOT NULL, `graceMinutes` INTEGER NOT NULL, `capPaise` INTEGER NOT NULL, `tariffVersion` INTEGER NOT NULL, `status` TEXT NOT NULL, `feePaise` INTEGER, `quotedAt` INTEGER, `paidAt` INTEGER, `closedAt` INTEGER, `settlement` TEXT NOT NULL, `reviewedAt` INTEGER, `revision` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "workspace",
+            "columnName": "workspace",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "plate",
+            "columnName": "plate",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "openKey",
+            "columnName": "openKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "entryMs",
+            "columnName": "entryMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ratePaise",
+            "columnName": "ratePaise",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "graceMinutes",
+            "columnName": "graceMinutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "capPaise",
+            "columnName": "capPaise",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tariffVersion",
+            "columnName": "tariffVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "feePaise",
+            "columnName": "feePaise",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "quotedAt",
+            "columnName": "quotedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "paidAt",
+            "columnName": "paidAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "closedAt",
+            "columnName": "closedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "settlement",
+            "columnName": "settlement",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reviewedAt",
+            "columnName": "reviewedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_local_sessions_workspace_openKey",
+            "unique": true,
+            "columnNames": [
+              "workspace",
+              "openKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_local_sessions_workspace_openKey` ON `${TABLE_NAME}` (`workspace`, `openKey`)"
+          },
+          {
+            "name": "index_local_sessions_workspace_entryMs",
+            "unique": false,
+            "columnNames": [
+              "workspace",
+              "entryMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_local_sessions_workspace_entryMs` ON `${TABLE_NAME}` (`workspace`, `entryMs`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a991b44f362868ffbc85f5d40f0f47a9')"
+    ]
+  }
+}
