@@ -1,5 +1,7 @@
 \set ON_ERROR_STOP on
 insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
+insert into auth.identities select id,'github',right(id::text,1) from auth.users;
+insert into parkai_private.owner_bindings select user_id,provider_id from auth.identities;
 insert into public.parkai_workspaces(id,owner_user_id,name) values ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','Synthetic A'),('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','Synthetic B');
 insert into public.parkai_locations(id,workspace_id,name,capacity) values ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Demo lot',2);
 insert into public.parkai_tariffs(id,workspace_id,location_id,version,rate_paise,grace_minutes) values ('30000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',1,0,0);
@@ -39,3 +41,28 @@ do $$ begin
 end $$;
 reset role;
 select 'ParkAI disposable PostgreSQL RLS and transaction checks passed' as result;
+insert into auth.users values ('00000000-0000-4000-8000-000000000003');
+insert into auth.identities values ('00000000-0000-4000-8000-000000000003','github','3');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
+do $$ begin
+  if exists(select from public.parkai_workspaces) then raise exception 'unbound user can read'; end if;
+  begin perform parkai_private.provision_owner('3','Test',4,3000);
+    raise exception 'self provisioning allowed'; exception when insufficient_privilege then null; end;
+  begin perform count(*) from parkai_private.owner_bindings;
+    raise exception 'bindings readable'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select parkai_private.provision_owner('3','Test',4,3000);
+set role authenticated;
+do $$ begin
+  if (select count(*) from public.parkai_locations)<>1 or (select count(*) from public.parkai_tariffs)<>1
+    then raise exception 'bootstrap failed'; end if;
+end $$;
+reset role;
+update auth.identities set provider_id='33' where provider_id='3';
+set role authenticated;
+do $$ begin
+  if exists(select from public.parkai_workspaces) then raise exception 'wrong provider identity allowed'; end if;
+end $$;
+reset role;

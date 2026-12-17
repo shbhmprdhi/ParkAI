@@ -150,3 +150,4 @@
 
 - Android can scan a ticket locally, configure occupancy limits and resolve blank plates with revision checks. Added a non-destructive v1 SQLite upgrade and reopen test.
 - Same-repository PR builds now package the isolated, debug-signed app for testing.
+- Added administrator-only site bootstrap and GitHub identity binding. Existing owner access stays blocked until an administrator verifies and binds the GitHub ID.
