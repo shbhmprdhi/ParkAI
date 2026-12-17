@@ -14,4 +14,10 @@ class SessionRulesTest {
     @Test(expected=IllegalArgumentException::class) fun unsettledExit(){SessionRules.validateExit(row(),2000)}
     @Test fun settledExit(){val r=row().apply{status="exit_pending";paidAt=2000};SessionRules.validateExit(r,2000)}
     @Test(expected=IllegalArgumentException::class) fun repeatedExit(){val r=row().apply{status="closed";paidAt=2000};SessionRules.validateExit(r,3000)}
+    @Test fun workspacePlateNormalization() {
+        assertEquals("DEMO001", SessionRules.workspacePlate(true, "demo-001"))
+        assertEquals("", SessionRules.workspacePlate(false, ""))
+    }
+    @Test(expected=IllegalArgumentException::class) fun rejectRealInDemo() { SessionRules.workspacePlate(true, "AB123") }
+    @Test(expected=IllegalArgumentException::class) fun rejectDemoInReal() { SessionRules.workspacePlate(false, "DEMO-002") }
 }

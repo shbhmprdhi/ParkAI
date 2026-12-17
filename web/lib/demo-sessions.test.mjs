@@ -19,3 +19,15 @@ test("corrupt storage rejected",()=>{assert.throws(()=>parseLedger("{}"));assert
 test("filters status, case insensitive search",()=>{assert.equal(filterSessions(opened(),"demo-001","active").length,1);assert.equal(filterSessions(opened(),"demo-001","closed").length,0);assert.equal(filterSessions(opened(),"00000000","all").length,1)});
 
 test("storage reconstruction removes unrecognized properties",()=>{const l=opened();const x={...l.sessions[0],unexpected:"not retained",tariff:{...t,unexpected:"not retained"}};assert.deepEqual(parseLedger(JSON.stringify({version:1,sessions:[x]})),l)});
+
+import {sampleWeek} from "./sample.ts";
+for(const now of [Date.parse("2026-12-17T18:30:00Z"),Date.parse("2026-12-17T13:25:00Z")]){
+  test("sample week round-trips and respects capacity and time "+now,()=>{
+    const ledger=sampleWeek(now);
+    assert.deepEqual(parseLedger(JSON.stringify(ledger)),ledger);
+    assert.equal(stats(ledger).open,8);
+    assert.equal(stats(ledger).pending,1);
+    for(const s of ledger.sessions)assert.ok((s.closedAt??s.paidAt??s.entry)<=now);
+    assert.equal(stats(enter(ledger,id,"DEMO-001",now,t)).open,9);
+  });
+}

@@ -2,14 +2,14 @@
 
 **Canonical GitHub repository:** https://github.com/shbhmprdhi/ParkAI
 
-Updated: 2026-12-16 — M1.6 QR tickets / M2.0 cloud schema groundwork.
+Updated: 2026-12-17 — M1.7 scanner, demo dashboard and M2.1 owner POS.
 
 | Milestone | Status |
 |---|---|
 | Product and architecture planning | Canonical handoff committed |
-| M0 Android AND Web foundation, CI and updater contract | In progress (both builds passed; Vercel READY; signed beta setup pending) |
-| M1 one-phone offline parking and web demo operations | Not started |
-| M2 connected owner console, desktop POS, auth/access | Not started |
+| M0 Android AND Web foundation, CI and updater contract | Builds and signed alpha.11 verified, physical upgrade pending |
+| M1 one-phone offline parking and web demo operations | Implemented, physical device acceptance pending |
+| M2 connected owner console, desktop POS, auth/access | Binding, schema and Web client implemented, hosted setup and devices pending |
 | M3 async sync and remote configuration | Not started |
 | M4 Android ANPR and Web evidence/review | Not started |
 | M5 Web administration, Data Vault/archives and Android polish | Not started |
@@ -203,3 +203,21 @@ Next: complete M0 build verification and reproducible dependency locking before 
 
 - Native QR CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49845712954 completed success, lint, tests (including shared parser and ZXing decode roundtrip), assembly and debug artifact. One-time signed beta build from current main authorized by ongoing beta development; keep main stable during signing. Auto-release remains opt-in; physical camera scanning not implemented and in-app upgrade still unverified by owner.
 - Initial database CI https://github.com/shbhmprdhi/ParkAI/actions/runs/49846153594 passed disposable PostgreSQL authorization and transaction tests. Tightened-constraints run https://github.com/shbhmprdhi/ParkAI/actions/runs/49846313048 and corrected QR Web build https://github.com/shbhmprdhi/ParkAI/actions/runs/49846313668 pending at checkpoint. Prior QR deploy failed npm integrity; existing deployed Web remains available. Vercel redeploy pending. No live Supabase or OAuth configured. Next: verify signed release and Web/DB CI; implement camera QR lookup, local persistence acceptance, owner bootstrap/auth and device pairing on an owner-approved free Supabase project. No additional service costs.
+
+## M1.7 · Local operations (2026-12-17)
+
+Verified signed alpha.11 release assets and successful Actions run 49846447932 for the previous QR build. Web 49846313668 and database 49846313048 passed. New work on build/parking-operations adds opt-in rear CameraX 1.5.3 QR scanning with ZXing, local per-workspace capacity, and a manual no-read queue. Resolution is one-way, records the review timestamp and increments revision without changing payment or occupancy. Room v1 → v2 adds a nullable timestamp. No destructive fallback. Host SQLite migration/reopen test passed via python3 android/check-migration.py. Added native padded-frame and workspace tests. Native CI, generated schema v2 capture, physical camera and signed upgrade acceptance remain pending. No ANPR or photo retention in this scanner.
+
+- Android PR head 0260ae06f548270bfe98ee8300ab674c7f86ccfdbb923c991a8ffc57ff4fd263 passed lint, unit tests, debug assembly and host migration smoke tests in run 50044070479. Enable the same seven-day debug preview for same-repository pull requests. No release signing access. Inspect generated Room schema before finalizing.
+
+## M2.1 · Owner binding (2026-12-17)
+
+Second migration gates reads and operational RPCs on both owner UID and a private administrator-provisioned binding to a GitHub provider ID. Existing workspaces require explicit binding. Setup is described in supabase/README.md. Applied bootstrap, both migrations and tests/parking_core.sql to a disposable local PGlite instance. All statements passed, including denied self-provisioning, inaccessible binding rows, unbound accounts and changed identity. Hosted Supabase, GitHub OAuth and connected device tests still require separate configuration.
+
+### M1.7 / M2.1 · Web console and verification
+
+- PR #3 native build 6351074fa561396a49f1db9d4e7a5dff83d1d09c3f3194c98cbf608431c2d061 passed lint, JVM tests, debug build, schema generation, SQLite checks, signing verification and upload in [run 50044886487](https://github.com/shbhmprdhi/ParkAI/actions/runs/50044886487). [Debug APK zip](https://github.com/shbhmprdhi/ParkAI/actions/runs/50044886487/artifacts/17111370896) expires December 24. Room v2 schema captured from job 154276241583, identity a991b44f362868ffbc85f5d40f0f47a9. Debug is separate from signed alpha.11.
+- Web uses a synthetic week generated through the session rules once for an absent tab ledger. Reset preserves the empty ledger. Each synthetic vehicle ID maps to a demo bay. New overview, recent tickets, cash trend, QR camera, responsive POS and separate GitHub PKCE owner panel backed by M2.1. Owner operations use database authorization and revision-checked RPCs. No live OAuth or device services configured.
+- Node 22.16.0 locked npm ci, 67 Node tests, tsc --noEmit and Next.js production build passed. Python Playwright Chromium ran web/tests/demo_browser.py against the production build and passed 360, 390, 768, 1050 and 1350 px navigation, duplicate rejection, reload, workspace rejection, rendered QR via simulated camera and track stop, print CSS visibility, checkout through passage, export, reset and restore. No physical printer or camera test.
+- The documented Vercel project and prior deployment returned 404 under the connected Hobby account. Linked the same GitHub repo to parkai with web/ root, Next.js and shared source enabled. Initial deployment dpl_22uiSJVe1R7MTsWbtQuS3mLXLbFy reached READY and returned HTTP 200. Updated deployment pending at commit creation.
+- Next: validate physical QR and signed migration on a test device, configure the approved free Supabase project and provider using supabase/README.md, test the live access boundary and add narrow, expiring device enrollment. Keep real records out of demo and CI.

@@ -38,6 +38,9 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.room.runtime)
     implementation(libs.zxing.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
     annotationProcessor(libs.room.compiler)
     testImplementation(libs.junit)
 }

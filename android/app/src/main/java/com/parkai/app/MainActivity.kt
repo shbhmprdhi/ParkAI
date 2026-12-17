@@ -81,8 +81,12 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
         try { summary = LocalParking.get(context).snapshot(test,"",0).summary }
         catch (e: CancellationException) { throw e } catch (_: Exception) { }
     }
+    val parking = remember { LocalParking.get(context) }
+    var capacity by remember(test) { mutableStateOf(parking.capacity(test)) }
     val screens = listOf("Home", "Operations", "Review", "Settings")
     if(confirmActual) AlertDialog(onDismissRequest={confirmActual=false},title={Text("Use actual local records?")},text={Text("This is an early beta. Data remains on this phone; backup and sync are not implemented. Test with demo first.")},confirmButton={TextButton(onClick={test=false;confirmActual=false}){Text("Switch to actual")}},dismissButton={TextButton(onClick={confirmActual=false}){Text("Cancel")}})
+    val scroll = rememberScrollState()
+    LaunchedEffect(screen) { scroll.scrollTo(0) }
     Scaffold(bottomBar = {
         Surface(color = MaterialTheme.colorScheme.background) {
             NavigationBar(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -94,7 +98,7 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
             }
         }
     }) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
@@ -115,11 +119,14 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
                             Spacer(Modifier.width(10.dp))
                             Text("Active vehicles", Modifier.padding(bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(summary?.let { "${it.pending} awaiting confirmed exit · Capacity not configured" } ?: "Local database unavailable.", style = MaterialTheme.typography.bodySmall)
+                        Text(summary?.let { "${it.pending} awaiting confirmed exit · ${capacity?.let { limit -> "${(limit - it.open).coerceAtLeast(0L)} of $limit available" } ?: "Capacity not configured"}" } ?: "Local database unavailable.", style = MaterialTheme.typography.bodySmall)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         MetricCard("Today’s entries · IST", Modifier.weight(1f), summary?.entries?.toString())
                         MetricCard("Cash today · INR", Modifier.weight(1f), summary?.cash?.let(::rupees))
+                    }
+                    OutlinedButton(onClick = { screen = "Review" }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Review no-read tickets · " + (summary?.unread?.toString() ?: "—"))
                     }
                     Button(onClick = { screen = "Operations" }, modifier = Modifier.fillMaxWidth().heightIn(min=54.dp),
                         shape = RoundedCornerShape(18.dp)) { Text("Open operations  →") }
@@ -128,9 +135,9 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
                     }
                 }
                 "Operations" -> {
-                    key(test) { LocalParkingPanel(test) { summary = it } }
+                    key(test) { LocalParkingPanel(test, onTicket = { scroll.scrollTo(0) }) { summary = it } }
                 }
-                "Review" -> InfoCard("Evidence & review", "No evidence store or AI model configured. Recognition is not running.")
+                "Review" -> key(test) { ReviewQueue(parking, test) }
                 "Settings" -> {
                     InfoCard("Appearance", if (light) "Soft blue · Light" else "Deep blue · Dark") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -140,6 +147,9 @@ private fun ParkAiShell(light: Boolean, changeTheme: (Boolean) -> Unit) {
                     }
                     InfoCard("Workspace", if(test) "Demo workspace · separate synthetic records" else "Actual workspace · private records on this phone") {
                         OutlinedButton(onClick = { if(test) confirmActual = true else test = true }) { Text(if(test) "Switch to actual workspace" else "Switch to demo workspace") }
+                    }
+                    key(test) {
+                        CapacityEditor(parking, test, capacity) { capacity = it }
                     }
                     InfoCard("Device role", "All-in-one (default). Role configuration is not yet implemented.")
                     InfoCard("App updates", BuildConfig.VERSION_NAME + " · " + updateStatus) {
