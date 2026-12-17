@@ -27,5 +27,6 @@ public class LocalSession {
     @Nullable public Long paidAt;
     @Nullable public Long closedAt;
     @NonNull public String settlement = "pending";
+    @Nullable public Long reviewedAt;
     public long revision = 1;
 }

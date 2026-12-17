@@ -17,7 +17,7 @@ import java.util.Locale
 internal fun rupees(p:Long):String = "₹"+String.format(Locale.ROOT,"%d.%02d",p/100,p%100)
 private fun date(ms:Long):String=DateTimeFormatter.ofPattern("dd MMM, HH:mm",Locale.ENGLISH).withZone(ZoneId.of("Asia/Kolkata")).format(Instant.ofEpochMilli(ms))
 @Composable
-internal fun LocalParkingPanel(test:Boolean, onSummary:(LocalSummary?)->Unit) {
+internal fun LocalParkingPanel(test:Boolean, onTicket:suspend ()->Unit, onSummary:(LocalSummary?)->Unit) {
     val context=LocalContext.current
     val store=remember(context.applicationContext){LocalParking.get(context.applicationContext)}
     val scope=rememberCoroutineScope()
@@ -48,30 +48,29 @@ internal fun LocalParkingPanel(test:Boolean, onSummary:(LocalSummary?)->Unit) {
             finally{busy=false}
         }
     }
+    fun lookup(payload: String) {
+        selected = null
+        quote = null
+        act {
+            val id = ParkingTicket.parse(payload, test)
+            selected = requireNotNull(store.find(test, id)) { "Ticket not found on this device." }
+            message = "Ticket located. Review before settlement."
+        }
+    }
     LaunchedEffect(test,query,page){
         try{reload()}catch(e:CancellationException){throw e}catch(_:Exception){snapshot=null;onSummary(null);message="Local database unavailable."}
     }
     Text(if(test)"DEMO · Synthetic records stored separately" else "LOCAL · Actual records stay on this phone. No cloud sync.",color=MaterialTheme.colorScheme.primary)
     if(message.isNotEmpty()) Text(message,style=MaterialTheme.typography.bodyMedium)
-    InfoCard("Manual entry","Confirm passage to open a session. Blank plate creates a no-read ticket.") {
-        OutlinedTextField(value=plate,onValueChange={plate=it.take(24)},label={Text(if(test)"Demo vehicle (DEMO-001)" else "Verified vehicle plate")},singleLine=true,modifier=Modifier.fillMaxWidth(),enabled=!busy)
-        Text("Started-hour tariff")
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(0L,3000L,5000L).forEach{v->FilterChip(selected=rate==v,onClick={rate=v},label={Text(if(v==0L)"Free" else "₹"+v/100+"/h")})}}
-        Text("Grace (full fee applies after grace)")
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(0L,10L,15L).forEach{v->FilterChip(selected=grace==v,onClick={grace=v},label={Text("$v min")})}}
-        Text("Maximum charge")
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(-1L,10000L,20000L).forEach{v->FilterChip(selected=cap==v,onClick={cap=v},label={Text(if(v<0)"None" else "₹"+v/100)})}}
-        Button(enabled=!busy&&snapshot!=null,onClick={act{
-            val id=store.entry(test,plate,LocalTariff(rate,grace,cap));selected=store.find(test,id);quote=null
-            message="Entry saved locally.";plate=""
-        }},modifier=Modifier.fillMaxWidth()){Text("Confirm entry")}
-    }
     selected?.let { row ->
+        key(row.id) { LaunchedEffect(Unit) { onTicket() } }
         InfoCard("Parking ticket",row.plate.ifBlank{"No-read vehicle"}) {
             TicketQr(row.id,test)
             Text("Parking lookup code · Not payment",style=MaterialTheme.typography.bodySmall)
             Text(ParkingTicket.payload(row.id,test),style=MaterialTheme.typography.bodySmall)
             Text("Entry · "+date(row.entryMs)+" IST")
+            row.reviewedAt?.let { Text("No-read resolved locally · " + date(it) + " IST") }
+            row.closedAt?.let { Text("Exit · " + date(it) + " IST") }
             Text("Rate "+rupees(row.ratePaise)+" / started hour · Grace "+row.graceMinutes+" min")
             Text("Status · "+row.status.replace('_',' '))
             row.feePaise?.let{Text("Recorded settlement · "+rupees(it))}
@@ -88,12 +87,24 @@ internal fun LocalParkingPanel(test:Boolean, onSummary:(LocalSummary?)->Unit) {
             TextButton(onClick={selected=null;quote=null}){Text("Close ticket view")}
         }
     }
+    InfoCard("Manual entry","Confirm passage to open a session. Blank plate creates a no-read ticket.") {
+        OutlinedTextField(value=plate,onValueChange={plate=it.take(24)},label={Text(if(test)"Demo vehicle (DEMO-001)" else "Verified vehicle plate")},singleLine=true,modifier=Modifier.fillMaxWidth(),enabled=!busy)
+        Text("Started-hour tariff")
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(0L,3000L,5000L).forEach{v->FilterChip(selected=rate==v,onClick={rate=v},label={Text(if(v==0L)"Free" else "₹"+v/100+"/h")})}}
+        Text("Grace (full fee applies after grace)")
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(0L,10L,15L).forEach{v->FilterChip(selected=grace==v,onClick={grace=v},label={Text("$v min")})}}
+        Text("Maximum charge")
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(-1L,10000L,20000L).forEach{v->FilterChip(selected=cap==v,onClick={cap=v},label={Text(if(v<0)"None" else "₹"+v/100)})}}
+        Button(enabled=!busy&&snapshot!=null,onClick={act{
+            val id=store.entry(test,plate,LocalTariff(rate,grace,cap));selected=store.find(test,id);quote=null
+            message="Entry saved locally.";plate=""
+        }},modifier=Modifier.fillMaxWidth()){Text("Confirm entry")}
+    }
     InfoCard("Ticket lookup","Paste or enter a scanned ParkAI QR payload. Only the selected local workspace is searched.") {
         OutlinedTextField(value=ticketInput,onValueChange={ticketInput=it.take(100)},label={Text("Ticket QR payload")},singleLine=true,modifier=Modifier.fillMaxWidth(),enabled=!busy)
-        OutlinedButton(enabled=!busy&&ticketInput.isNotBlank(),onClick={act{
-            val id=ParkingTicket.parse(ticketInput,test)
-            selected=requireNotNull(store.find(test,id)){"Ticket not found on this device."};quote=null;message="Ticket located. Review before settlement."
-        }},modifier=Modifier.fillMaxWidth()){Text("Find ticket")}
+        TicketCamera(enabled = !busy) { payload -> ticketInput = ""; lookup(payload) }
+        OutlinedButton(enabled = !busy && ticketInput.isNotBlank(), onClick = { lookup(ticketInput) },
+            modifier = Modifier.fillMaxWidth()) { Text("Find ticket") }
     }
     InfoCard("Session history","Search by plate or ticket ID. Up to 100 records per page.") {
         OutlinedTextField(value=query,onValueChange={query=it.take(64);page=0},label={Text("Find session")},singleLine=true,modifier=Modifier.fillMaxWidth(),enabled=!busy)

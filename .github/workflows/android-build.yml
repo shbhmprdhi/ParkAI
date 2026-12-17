@@ -34,6 +34,7 @@ jobs:
         run: echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
       - working-directory: android
         run: ./gradlew --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug
+      - run: python3 android/check-migration.py
       - name: Verify and package debug APK
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |

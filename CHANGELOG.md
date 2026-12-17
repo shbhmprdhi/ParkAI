@@ -145,3 +145,7 @@
 - Added public-repo secrets/CI policy, direct public signed APK updates, separate release streams, private reference separation and fresh build prompt.
 - Retained prior Android/web/AI, local-first, GPIO/IoT, zero-cost and deferred UPI decisions.
 - Documentation only; no build, deployment or code milestone completed.
+
+## Unreleased · 2026-12-17
+
+- Android can scan a ticket locally, configure occupancy limits and resolve blank plates with revision checks. Added a non-destructive v1 SQLite upgrade and reopen test.

@@ -26,4 +26,10 @@ public interface LocalSessionDao {
     int settle(String workspace,String id,long revision,long fee,long quoted,long paid,String kind);
     @Query("UPDATE local_sessions SET status='closed',closedAt=:at,openKey=NULL,revision=revision+1 WHERE workspace=:workspace AND id=:id AND status='exit_pending' AND revision=:revision")
     int close(String workspace,String id,long revision,long at);
+    @Query("SELECT count(*) FROM local_sessions WHERE workspace=:workspace AND plate=''")
+    long unread(String workspace);
+    @Query("SELECT * FROM local_sessions WHERE workspace=:workspace AND plate='' ORDER BY entryMs, id LIMIT 30 OFFSET :offset")
+    List<LocalSession> unresolved(String workspace, int offset);
+    @Query("UPDATE local_sessions SET plate=:plate,openKey=CASE WHEN status='closed' THEN NULL ELSE :plate END,reviewedAt=:at,revision=revision+1 WHERE workspace=:workspace AND id=:id AND plate='' AND revision=:revision")
+    int resolve(String workspace, String id, long revision, String plate, long at);
 }
